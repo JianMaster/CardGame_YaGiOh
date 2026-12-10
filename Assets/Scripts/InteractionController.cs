@@ -17,6 +17,9 @@ public class InteractionController {
     }
 
     bool TryGetSelect(InputData inputData, ref int selectId, int count) {
+        if (count == 0) {
+            return false;
+        }
         if (inputData[InputType.Left] || inputData[InputType.Right]) {
             selectId += inputData[InputType.Left] ? -1 : 1;
             selectId = Mathf.Clamp(selectId, 0, count - 1);
@@ -28,7 +31,7 @@ public class InteractionController {
     bool TryGetSelectZone(InputData inputData, ref ZoneType zone) {
         if (inputData[InputType.Up] || inputData[InputType.Down]) {
             zone += inputData[InputType.Up] ? 1 : -1;
-            zone = (ZoneType)Mathf.Clamp((int)zone, 1, Enum.GetValues(typeof(ZoneType)).Length - 1);
+            zone = (ZoneType)Mathf.Clamp((int)zone, (int)ZoneType.Hand, Enum.GetValues(typeof(ZoneType)).Length - 1);
             return true;
         }
         return false;
@@ -41,6 +44,7 @@ public class InteractionController {
         }
 
         if (inputData[InputType.NextPhase]) {
+            ResetState();
             return (null, new ActionContext(_state.CurOperator, _state.CurOpponent) { nextPhase = true });
         }
 

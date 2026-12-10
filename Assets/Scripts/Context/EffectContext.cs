@@ -3,7 +3,7 @@ public class EffectContext {
     public Player opponent;
     public CardBase srcCard;
     public CardBase targetCard;
-    public Zone zone;
+    public Zone activeZone;
     public DuelAction duelAction;
 
     public EffectContext(ActionContext ctx, DuelAction da) {
@@ -11,7 +11,7 @@ public class EffectContext {
         opponent = ctx.opponent;
         srcCard = ctx.selectedCard;
         targetCard = ctx.targetCard;
-        zone = ctx.toZone ?? srcCard.Zone;
+        activeZone = ctx.toZone ?? srcCard.Zone;
         duelAction = da;
     }
 }

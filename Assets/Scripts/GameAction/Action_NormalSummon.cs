@@ -32,10 +32,14 @@ public class Action_NormalSummon : IPlayerAction {
         var card = ctx.selectedCard as Card_Monster;
         var player = ctx.player;
         var toZone = ctx.toZone;
+        if(!toZone.HasValue) {
+            Debug.LogError("No zone selected for normal summon.");
+            return;
+        }
         player.OnNormalSummon();
         card.OnNormalSummon();
-        player.MoveCard(card, ZoneType.Monster, toZone.slot);
-        Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), player.ID, card.Name, toZone.slot));
+        player.MoveCard(card, toZone.Value.type, toZone.Value.slot);
+        Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), player.ID, card.Name, toZone.Value.slot));
     }
 
 }

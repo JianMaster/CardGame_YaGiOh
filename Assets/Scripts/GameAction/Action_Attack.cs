@@ -30,7 +30,7 @@ public class Action_Attack : IPlayerAction {
             ctx.damage = attackMonster.Atk;
             ctx.damageSource = attacker;
             ctx.damageTarget = defender;
-            duelAction.Damage(defender, attackMonster.Atk, ctx);
+            duelAction.Damage(attacker, defender, attackMonster.Atk, DamageType.Battle, attackMonster);
         }
         else {
             Debug.Log(TextData.Instance.GetFormatText(Text_ID.Attack_1, attacker.ID, attackMonster.Name, defender.ID, targetMonster.Name));
@@ -42,13 +42,13 @@ public class Action_Attack : IPlayerAction {
                 if (atk1 > atk2) {
                     ctx.damageSource = attacker;
                     ctx.damageTarget = defender;
-                    duelAction.Damage(defender, damage, ctx);
+                    duelAction.Damage(attacker, defender, damage, DamageType.Battle, attackMonster, targetMonster);
                     duelAction.Destroy(targetMonster);
                 }
                 else if (atk2 > atk1) {
                     ctx.damageSource = defender;
                     ctx.damageTarget = attacker;
-                    duelAction.Damage(attacker, damage, ctx);
+                    duelAction.Damage(defender, attacker, damage, DamageType.Battle, targetMonster, attackMonster);
                     duelAction.Destroy(attackMonster);
                 }
                 else {
@@ -67,7 +67,7 @@ public class Action_Attack : IPlayerAction {
                     ctx.damage = damage;
                     ctx.damageSource = defender;
                     ctx.damageTarget = attacker;
-                    duelAction.Damage(attacker, damage, ctx);
+                    duelAction.Damage(defender, attacker, damage, DamageType.Battle, targetMonster, attackMonster);
                 }
             }
         }

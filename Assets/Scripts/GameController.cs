@@ -18,11 +18,11 @@ public class GameController {
     }
 
     public void ExcuteCommand(IPlayerAction action, ActionContext ctx) {
-        if (ctx.nextPhase) {
-            NextPhase();
+        if (action == null) {
             return;
         }
-        if (action == null) {
+        if (ctx.nextPhase) {
+            NextPhase();
             return;
         }
 
