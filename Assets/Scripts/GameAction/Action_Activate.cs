@@ -5,14 +5,8 @@ using UnityEngine;
 public class Action_Activate : IPlayerAction {
     public ActionType Type { get; } = ActionType.Activate;
 
-    public bool CanUse(CardBase card, Player player, GameState state) {
-        Phase phase = state.CurPhase;
-        // TODO:卡牌自己的规则判断
-        bool pass = card.Owner == player && phase == Phase.Main1 && card.HasEffect /* && card.Effect.CheckCanActive() */;
-        if (card is Card_Trap trap) {
-            pass = pass && !trap.SetAndDown;
-        }
-        return pass;
+    public bool CheckRule(Player player, GameState state) {    
+        return player == state.CurOperator;
     }
 
     public void Execute(ActionContext ctx, DuelAction duelAction) {

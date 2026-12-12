@@ -22,14 +22,15 @@ public class ActionQuery {
     public List<IPlayerAction> GetAvailableAction(CardBase card, Player player, GameState state) {
         var avalSet = GetAction(card);
         List<IPlayerAction> list = new();
-        foreach (var type in avalSet) {
-            IPlayerAction action = _actionMap[type];
-            bool rulePass = action.CanUse(card, player, state);
+        foreach (var actionType in avalSet) {
+            IPlayerAction action = _actionMap[actionType];
+            bool rulePass = action.CheckRule(player, state);
+            bool cardPass = card.CheckRule(actionType, state);
             bool effectPass = true;
             if (card.HasEffect) {
                 // effectPass = card.Effect.CheckCanActive(actionType, context);
             }
-            if (effectPass && rulePass) {
+            if (rulePass && cardPass && effectPass) {
                 list.Add(action);
             }
         }

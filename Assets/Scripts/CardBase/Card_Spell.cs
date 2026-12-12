@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 public class Card_Spell : CardBase {
@@ -19,4 +20,22 @@ public class Card_Spell : CardBase {
         SetTurn = false;
     }
 
+    public override bool CheckRule(ActionType actionType, GameState state) {
+        if (Owner != state.CurOperator) {
+            return false;
+        }
+
+        return actionType switch {
+            ActionType.Activate => CanActivate(state),
+            _ => false,
+        };
+    }
+
+    bool CanActivate(GameState state) {
+        if (Zone.type == ZoneType.Hand) {
+            return Owner.GetAvailableZone(ZoneType.SpellTrap).Count > 0;
+        }
+        
+        return true;
+    }
 }

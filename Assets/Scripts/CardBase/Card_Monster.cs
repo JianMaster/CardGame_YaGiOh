@@ -62,4 +62,28 @@ public class Card_Monster : CardBase {
         Position = MonterPosition.Attack;
     }
 
+    public override bool CheckRule(ActionType actionType, GameState state) {
+        if(Owner != state.CurOperator) {
+            return false;
+        }
+
+        return actionType switch {
+            ActionType.NormalSummon => CanNormalSummon(state),
+            ActionType.Attack => CanAttack(state),
+            ActionType.Activate => CanActivate(state),
+            _ => false,
+        };
+    }
+
+    bool CanNormalSummon(GameState state) {
+        return Zone.type == ZoneType.Hand;
+    }
+
+    bool CanAttack(GameState state) {
+        return Zone.type == ZoneType.Monster && Position == MonterPosition.Attack && AttackCount < GameDefines.TURN_ATTACK_COUNT;
+    }
+
+    bool CanActivate(GameState state) {
+        return state.CurPhase == Phase.Main1 && Zone.type == ZoneType.Monster && HasEffect;
+    }
 }

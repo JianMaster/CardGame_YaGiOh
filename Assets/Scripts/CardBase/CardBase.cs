@@ -37,6 +37,7 @@ public abstract class CardBase {
         };
     }
 
+    public abstract bool CheckRule(ActionType actionType, GameState state);
     public abstract void Set();
     public abstract void Flip();
     public abstract void TurnStart();

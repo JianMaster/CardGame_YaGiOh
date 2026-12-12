@@ -5,11 +5,10 @@ using UnityEngine;
 public class Action_NormalSummon : IPlayerAction {
     public ActionType Type { get; } = ActionType.NormalSummon;
 
-    public bool CanUse(CardBase card, Player player, GameState state) {
-        Phase phase = state.CurPhase;
-        if (card.Zone.type == ZoneType.Hand &&
-            phase == Phase.Main1 &&
-            player.NormalSummonCount < GameDefines.SUMMON_NORMAL_COUNT) {
+    public bool CheckRule(Player player, GameState state) {
+        if (state.CurPhase == Phase.Main1 &&
+            player.NormalSummonCount < GameDefines.SUMMON_NORMAL_COUNT &&
+            player.GetAvailableZone(ZoneType.Monster).Count > 0) {
             return true;
         }
 
