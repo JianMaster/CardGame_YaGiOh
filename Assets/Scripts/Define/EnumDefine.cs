@@ -38,16 +38,15 @@ public enum InputType {
 }
 
 public enum ActionType {
-    None,
+    // None,
     NormalSummon,
-    SpecialSummon,
-    MonsterSet,
-    MonsetFilp,
+    // SpecialSummon,
+    // MonsterSet,
+    // MonsetFilp,
     Attack,
-    ChangePosition,
-    SpellTrapSet,
+    // ChangePosition,
+    // SpellTrapSet,
     Activate,
-    NextPhase,
 }
 
 public enum EffectType {

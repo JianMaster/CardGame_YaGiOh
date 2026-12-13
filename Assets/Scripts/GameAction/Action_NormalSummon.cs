@@ -5,14 +5,16 @@ using UnityEngine;
 public class Action_NormalSummon : IPlayerAction {
     public ActionType Type { get; } = ActionType.NormalSummon;
 
-    public bool CheckRule(Player player, GameState state) {
-        if (state.CurPhase == Phase.Main1 &&
-            player.NormalSummonCount < GameDefines.SUMMON_NORMAL_COUNT &&
-            player.GetAvailableZone(ZoneType.Monster).Count > 0) {
-            return true;
+    public bool CheckRule(CardBase card, Player player, GameState state) {
+        if (card is not Card_Monster) {
+            return false;
         }
+        Card_Monster monster = card as Card_Monster;
+        return monster.Zone.type == ZoneType.Hand &&
+        state.CurPhase == Phase.Main1 &&
+        player.NormalSummonCount < GameDefines.SUMMON_NORMAL_COUNT &&
+        player.GetAvailableZone(ZoneType.Monster).Count > 0;
 
-        return false;
     }
 
     public ActionStep GetNextStep(ActionContext ctx) {
@@ -31,7 +33,7 @@ public class Action_NormalSummon : IPlayerAction {
         var card = ctx.selectedCard as Card_Monster;
         var player = ctx.player;
         var toZone = ctx.toZone;
-        if(!toZone.HasValue) {
+        if (!toZone.HasValue) {
             Debug.LogError("No zone selected for normal summon.");
             return;
         }

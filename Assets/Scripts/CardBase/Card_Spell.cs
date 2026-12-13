@@ -6,16 +6,6 @@ public class Card_Spell : CardBase {
         TurnStart();
     }
 
-    public override void Set() {
-        Face = CardFace.FaceDown;
-        SetTurn = true;
-    }
-
-    public override void Flip() {
-        Face = CardFace.FaceUp;
-    }
-
-
     public override void TurnStart() {
         SetTurn = false;
     }
@@ -32,10 +22,18 @@ public class Card_Spell : CardBase {
     }
 
     bool CanActivate(GameState state) {
-        if (Zone.type == ZoneType.Hand) {
-            return Owner.GetAvailableZone(ZoneType.SpellTrap).Count > 0;
+        if (Effect.SpellSpeed == 1) {
+            if (state.CurPhase != Phase.Main1) {
+                return false;
+            }
+            if (Zone.type == ZoneType.Hand) {
+                return Owner.GetAvailableZone(ZoneType.SpellTrap).Count > 0;
+            }
+
+            return Face == CardFace.FaceDown && Zone.type == ZoneType.SpellTrap;
         }
-        
-        return true;
+        else {
+            return Zone.type == ZoneType.SpellTrap && !SetAndDown;
+        }
     }
 }

@@ -8,7 +8,7 @@ public class GameController {
     DuelAction _duelAction;
     public GameController(GameState state) {
         _gameState = state;
-        _duelAction = new ();
+        _duelAction = new();
     }
 
     public void GameStart() {
@@ -18,11 +18,11 @@ public class GameController {
     }
 
     public void ExcuteCommand(IPlayerAction action, ActionContext ctx) {
-        if (action == null) {
+        if (ctx != null && ctx.nextPhase) {
+            NextPhase();
             return;
         }
-        if (ctx.nextPhase) {
-            NextPhase();
+        if (action == null) {
             return;
         }
 

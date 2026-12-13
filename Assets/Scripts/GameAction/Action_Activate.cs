@@ -5,8 +5,8 @@ using UnityEngine;
 public class Action_Activate : IPlayerAction {
     public ActionType Type { get; } = ActionType.Activate;
 
-    public bool CheckRule(Player player, GameState state) {    
-        return player == state.CurOperator;
+    public bool CheckRule(CardBase card, Player player, GameState state) {
+        return card.HasEffect;
     }
 
     public void Execute(ActionContext ctx, DuelAction duelAction) {
@@ -22,7 +22,7 @@ public class Action_Activate : IPlayerAction {
         }
 
         if (card.Face == CardFace.FaceDown && card.CardType != CardType.Monster) {
-            card.Flip();
+            duelAction.Flip(card);
         }
 
         effect.First.Excute(context);

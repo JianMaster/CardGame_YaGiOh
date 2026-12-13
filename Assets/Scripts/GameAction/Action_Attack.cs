@@ -5,8 +5,16 @@ using UnityEngine;
 public class Action_Attack : IPlayerAction {
     public ActionType Type { get; } = ActionType.Attack;
 
-    public bool CheckRule(Player player, GameState state) {
-        return state.CurPhase == Phase.Battle && player == state.CurOperator;
+    public bool CheckRule(CardBase card, Player player, GameState state) {
+        if (card is not Card_Monster) {
+            return false;
+        }
+        Card_Monster monster = card as Card_Monster;
+
+        return state.CurPhase == Phase.Battle &&
+        monster.Zone.type == ZoneType.Monster &&
+        monster.Position == MonterPosition.Attack &&
+        monster.AttackCount < GameDefines.TURN_ATTACK_COUNT;
     }
 
     public void Execute(ActionContext ctx, DuelAction duelAction) {

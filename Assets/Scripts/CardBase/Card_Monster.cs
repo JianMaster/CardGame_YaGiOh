@@ -29,9 +29,9 @@ public class Card_Monster : CardBase {
         Face = CardFace.FaceUp;
     }
 
-    public void ChangePosition() {
+    public void ChangePosition(MonterPosition position) {
         ChangePositionCount++;
-        Position = Position == MonterPosition.Attack ? MonterPosition.Defense : MonterPosition.Attack;
+        Position = position;
     }
 
     public void BeforeAttack(bool isAttacker) { }
@@ -43,6 +43,7 @@ public class Card_Monster : CardBase {
     }
 
     public override void TurnStart() {
+        SetTurn = false;
         AttackCount = 0;
         ChangePositionCount = 0;
     }
@@ -52,21 +53,7 @@ public class Card_Monster : CardBase {
         return info;
     }
 
-    public override void Set() {
-        Face = CardFace.FaceDown;
-        SetTurn = true;
-    }
-
-    public override void Flip() {
-        Face = CardFace.FaceUp;
-        Position = MonterPosition.Attack;
-    }
-
     public override bool CheckRule(ActionType actionType, GameState state) {
-        if(Owner != state.CurOperator) {
-            return false;
-        }
-
         return actionType switch {
             ActionType.NormalSummon => CanNormalSummon(state),
             ActionType.Attack => CanAttack(state),
@@ -76,14 +63,16 @@ public class Card_Monster : CardBase {
     }
 
     bool CanNormalSummon(GameState state) {
-        return Zone.type == ZoneType.Hand;
+        return true;
     }
 
     bool CanAttack(GameState state) {
-        return Zone.type == ZoneType.Monster && Position == MonterPosition.Attack && AttackCount < GameDefines.TURN_ATTACK_COUNT;
+        return true;
     }
 
     bool CanActivate(GameState state) {
-        return state.CurPhase == Phase.Main1 && Zone.type == ZoneType.Monster && HasEffect;
+        // 先只考虑场上的怪兽主动效果
+        // まずフェルト上のモンスター効果しか考えないでおく
+        return state.CurPhase == Phase.Main1 && Zone.type == ZoneType.Monster;
     }
 }
