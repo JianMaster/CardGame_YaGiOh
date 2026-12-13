@@ -40,4 +40,22 @@ public class DuelAction {
         p2.ChangeHp(v);
     }
 
+    public void Set(CardBase card, Zone to) {
+        Player p = card.Owner;
+        p.MoveCard(card, to.type, to.slot);
+        card.ChangeFace(CardFace.FaceDown);
+        if (card is Card_Monster monster) {
+            monster.ChangePosition(MonterPosition.Defense);
+        }
+    }
+
+    public void Flip(CardBase card, MonterPosition? position = null) {
+        if (card.Face == CardFace.FaceUp) return;
+
+        card.ChangeFace(CardFace.FaceUp);
+        if (card is Card_Monster monster && position.HasValue) {
+            monster.ChangePosition(position.Value);
+        }
+    }
+
 }

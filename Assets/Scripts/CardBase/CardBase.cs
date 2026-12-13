@@ -37,9 +37,15 @@ public abstract class CardBase {
         };
     }
 
+    public void ChangeFace(CardFace face) {
+        Face = face;
+        if (face == CardFace.FaceDown) {
+            SetTurn = true;
+        }
+    }
+
+
     public abstract bool CheckRule(ActionType actionType, GameState state);
-    public abstract void Set();
-    public abstract void Flip();
     public abstract void TurnStart();
     public virtual string ShowInfo() {
         return Name;

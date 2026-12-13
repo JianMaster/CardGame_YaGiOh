@@ -6,8 +6,6 @@ public class CardData : ScriptableObject {
     public string id;
     public string cardName;
     public CardType cardType;
-    public EffectType effectType;
-    public int effectValue;
 
     public int atk;
     public int def;
