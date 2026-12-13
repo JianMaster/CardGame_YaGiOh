@@ -13,8 +13,14 @@ public class Card_Trap : CardBase {
     public override bool CheckRule(ActionType actionType, GameState state) {
         return actionType switch {
             ActionType.Activate => CanActivate(state),
+            ActionType.Set => CanSet(state),
             _ => false,
         };
+    }
+
+    bool CanSet(GameState state)
+    {
+        return Owner.GetAvailableZone(ZoneType.SpellTrap).Count > 0;
     }
 
     bool CanActivate(GameState state) {

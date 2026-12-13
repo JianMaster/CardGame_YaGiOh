@@ -41,11 +41,10 @@ public enum ActionType {
     // None,
     NormalSummon,
     // SpecialSummon,
-    // MonsterSet,
-    // MonsetFilp,
+    Set,
+    // Filp,
     Attack,
     // ChangePosition,
-    // SpellTrapSet,
     Activate,
 }
 

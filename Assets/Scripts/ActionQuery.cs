@@ -8,15 +8,16 @@ public class ActionQuery {
             { ActionType.NormalSummon, new Action_NormalSummon() },
             { ActionType.Attack, new Action_Attack() },
             { ActionType.Activate, new Action_Activate() },
+            { ActionType.Set, new Action_Set() },
         };
     }
 
     public List<IPlayerAction> GetAvailableAction(CardBase card, Player player, GameState state) {
+        List<IPlayerAction> list = new();
         if (player != state.CurOperator || card.Owner != player) { // 奪われたカードとフェルト魔法を考えない
-            return new();
+            return list;
         }
         var avalSet = Enum.GetValues(typeof(ActionType));
-        List<IPlayerAction> list = new();
         foreach (ActionType actionType in avalSet) {
             IPlayerAction action = _actionMap[actionType];
             bool rulePass = action.CheckRule(card, player, state);

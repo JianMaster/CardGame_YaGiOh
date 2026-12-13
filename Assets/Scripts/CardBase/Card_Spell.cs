@@ -17,8 +17,14 @@ public class Card_Spell : CardBase {
 
         return actionType switch {
             ActionType.Activate => CanActivate(state),
+            ActionType.Set => CanSet(state),
             _ => false,
         };
+    }
+
+    bool CanSet(GameState state)
+    {
+        return Owner.GetAvailableZone(ZoneType.SpellTrap).Count > 0;
     }
 
     bool CanActivate(GameState state) {
