@@ -1,1 +1,1 @@
-# yu-gi-oh_training
+# YaGiOh
