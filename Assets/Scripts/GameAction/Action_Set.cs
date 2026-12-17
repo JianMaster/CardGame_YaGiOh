@@ -6,7 +6,9 @@ public class Action_Set : IPlayerAction
 
     public bool CheckRule(CardBase card, Player player, GameState state)
     {
-        return state.CurPhase == Phase.Main1 && card.Zone.type == ZoneType.Hand;
+        return state.CurPhase == Phase.Main1 &&
+        card.Zone.type == ZoneType.Hand &&
+        player.GetAvailableZoneCount(card.FieldZone) > 0;
     }
 
     public void Execute(ActionContext ctx, DuelAction duelAction)
@@ -16,10 +18,12 @@ public class Action_Set : IPlayerAction
         var to = ctx.toZone.Value;
         p.MoveCard(card, to.type, to.slot);
         duelAction.Set(card);
-        if (card is Card_Monster monster) {
-            monster.ChangePosition(MonterPosition.Defense);
+        if (card is Card_Monster monster)
+        {
+            p.OnSummon();
+            duelAction.ChangePosition(monster, MonterPosition.Defense);
         }
-        
+
     }
 
     public ActionStep GetNextStep(ActionContext ctx)
@@ -34,13 +38,6 @@ public class Action_Set : IPlayerAction
 
     public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)
     {
-        if (ctx.selectedCard.CardType == CardType.Monster)
-        {
-            return ctx.player.GetAvailableZone(ZoneType.Monster);
-        }
-        else
-        {
-            return ctx.player.GetAvailableZone(ZoneType.SpellTrap);
-        }
+        return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
     }
 }

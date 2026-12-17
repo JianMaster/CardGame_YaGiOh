@@ -62,38 +62,4 @@ public class Card_Monster : CardBase
         string info = $"名称：{Name}, 攻击力：{Atk}, 防御力：{Def}";
         return info;
     }
-
-    public override bool CheckRule(ActionType actionType, GameState state)
-    {
-        return actionType switch
-        {
-            ActionType.NormalSummon => CanNormalSummon(state),
-            ActionType.Attack => CanAttack(state),
-            ActionType.Activate => CanActivate(state),
-            ActionType.Set => CanSet(state),
-            _ => false,
-        };
-    }
-
-    bool CanSet(GameState state)
-    {
-        return Owner.GetAvailableZone(ZoneType.Monster).Count > 0;
-    }
-
-    bool CanNormalSummon(GameState state)
-    {
-        return true;
-    }
-
-    bool CanAttack(GameState state)
-    {
-        return true;
-    }
-
-    bool CanActivate(GameState state)
-    {
-        // 先只考虑场上的怪兽主动效果
-        // まずフェルト上のモンスター効果しか考えないでおく
-        return HasEffect && state.CurPhase == Phase.Main1 && Zone.type == ZoneType.Monster;
-    }
 }

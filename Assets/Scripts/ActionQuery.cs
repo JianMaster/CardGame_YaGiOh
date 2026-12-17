@@ -21,12 +21,11 @@ public class ActionQuery {
         foreach (ActionType actionType in avalSet) {
             IPlayerAction action = _actionMap[actionType];
             bool rulePass = action.CheckRule(card, player, state);
-            bool cardPass = card.CheckRule(actionType, state);
             bool effectPass = true;
             if (card.HasEffect) {
                 effectPass = card.Effect.CheckRule(actionType, state);
             }
-            if (rulePass && cardPass && effectPass) {
+            if (rulePass && effectPass) {
                 list.Add(action);
             }
         }

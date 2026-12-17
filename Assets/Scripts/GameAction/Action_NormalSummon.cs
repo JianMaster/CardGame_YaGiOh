@@ -13,7 +13,7 @@ public class Action_NormalSummon : IPlayerAction {
         return monster.Zone.type == ZoneType.Hand &&
         state.CurPhase == Phase.Main1 &&
         player.NormalSummonCount < GameDefines.SUMMON_NORMAL_COUNT &&
-        player.GetAvailableZone(ZoneType.Monster).Count > 0;
+        player.GetAvailableZoneCount(card.FieldZone) > 0;
 
     }
 
@@ -26,7 +26,7 @@ public class Action_NormalSummon : IPlayerAction {
     }
 
     public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx) {
-        return ctx.player.GetAvailableZone(ZoneType.Monster);
+        return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
     }
 
     public void Execute(ActionContext ctx, DuelAction duelAction) {
@@ -37,7 +37,7 @@ public class Action_NormalSummon : IPlayerAction {
             Debug.LogError("No zone selected for normal summon.");
             return;
         }
-        player.OnNormalSummon();
+        player.OnSummon();
         card.OnNormalSummon();
         player.MoveCard(card, toZone.Value.type, toZone.Value.slot);
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), player.ID, card.Name, toZone.Value.slot));
