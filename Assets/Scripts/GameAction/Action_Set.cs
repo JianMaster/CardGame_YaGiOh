@@ -8,6 +8,7 @@ public class Action_Set : IPlayerAction
     {
         return state.CurPhase == Phase.Main1 &&
         card.Zone.type == ZoneType.Hand &&
+        (card.CardType != CardType.Monster || player.NormalSummonCount < GameDefines.SUMMON_NORMAL_COUNT) &&
         player.GetAvailableZoneCount(card.FieldZone) > 0;
     }
 

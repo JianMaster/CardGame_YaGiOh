@@ -13,21 +13,31 @@ public class Action_Activate : IPlayerAction
         // 做的话需要把条件判断改到效果condition中
         // 原作でのカード効果はフェルトで発動するとは限らないが、今はそんなカードを配置してないから、飛ばしておく
         //　もし追加すれば、以下の判定をEffectのconditionに入れる
-        if (card.FieldZone != card.Zone.type &&
-            card.EffectNeedZone &&
-            player.GetAvailableZoneCount(card.FieldZone) == 0)
-            return false;
 
-        if (card.NeedSet && card.Face == CardFace.FaceUp) return false;
-        
-        if (card.EffectSpeed == 1)
+        if (card.Zone.type == ZoneType.Hand)
         {
-            return state.CurPhase == Phase.Main1;
+            if (card.CardType != CardType.Spell)
+                return false;
+            if (player.GetAvailableZoneCount(card.FieldZone) == 0)
+                return false;
+            if (card.EffectSpeed == 1 && state.CurPhase != Phase.Main1)
+                return false;
+
+            return true;
         }
-        else
+        else if (card.OnField)
         {
-            return !card.SetAndDown;
+            if (card.EffectSpeed == 1 && state.CurPhase != Phase.Main1)
+                return false;
+            if (card.EffectSpeed > 1 && card.CardType != CardType.Monster && card.SetTurn)
+                return false;
+            if (card.CardType == CardType.Monster && card.Face == CardFace.FaceDown)
+                return false;
+
+            return true;
         }
+
+        return false;
     }
 
     public void Execute(ActionContext ctx, DuelAction duelAction)

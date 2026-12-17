@@ -118,7 +118,7 @@ public class InteractionController {
             _action = _actions[_selectActionId];
             _curStep = _action.GetNextStep(ctx);
             if (_curStep == ActionStep.Zone) {
-                _zones = ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
+                _zones = _action.GetZoneOptions(ctx);
             }
             else if (_curStep == ActionStep.Target) {
                 _targets = _action.GetTargetOptions(ctx);

@@ -11,9 +11,8 @@ public abstract class CardBase
     public ZoneType FieldZone => CardType == CardType.Monster ? ZoneType.Monster : ZoneType.SpellTrap;
     public bool OnField => Zone.type == FieldZone;
 
-    public CardFace Face { get; protected set; }
-    public bool SetTurn { get; protected set; }
-    public bool SetAndDown => SetTurn && Face == CardFace.FaceDown;
+    public CardFace Face { get; protected set; } = CardFace.FaceUp;
+    public bool SetTurn { get; protected set; } = false;
 
     public string ID { get; protected set; }
     public string Name { get; protected set; }
@@ -22,8 +21,6 @@ public abstract class CardBase
     public Effect Effect => _effect;
     public bool HasEffect => _effect != null;
     public int EffectSpeed => Effect.SpellSpeed;
-    public bool NeedSet => CardType == CardType.Trap;
-    public bool EffectNeedZone => CardType != CardType.Monster;
 
     public CardBase(CardData data, Player belong)
     {
