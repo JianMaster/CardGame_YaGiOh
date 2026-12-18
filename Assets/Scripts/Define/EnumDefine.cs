@@ -1,15 +1,18 @@
-public enum CardType {
+public enum CardType
+{
     Monster,
     Spell,
     Trap
 }
 
-public enum CardFace {
+public enum CardFace
+{
     FaceUp,
     FaceDown
 }
 
-public enum ZoneType {
+public enum ZoneType
+{
     None,
     Deck,
     Hand,
@@ -18,7 +21,8 @@ public enum ZoneType {
     GY,
 }
 
-public enum Phase {
+public enum Phase
+{
     Draw,
     // Stand,
     Main1,
@@ -27,7 +31,8 @@ public enum Phase {
     End
 }
 
-public enum InputType {
+public enum InputType
+{
     Confirm,
     Cancel,
     Left,
@@ -37,7 +42,8 @@ public enum InputType {
     NextPhase,
 }
 
-public enum ActionType {
+public enum ActionType
+{
     // None,
     NormalSummon,
     // SpecialSummon,
@@ -48,33 +54,39 @@ public enum ActionType {
     Activate,
 }
 
-public enum EffectType {
+public enum EffectType
+{
     None,
     Healing,
     Damage,
 }
 
-public enum MonsterAttribute {
+public enum MonsterAttribute
+{
     Light,
     Dark
 }
-public enum MonsterType {
+public enum MonsterType
+{
     Warrior,
     Dragon,
     Spellcaster
 }
 
-public enum MonterPosition {
+public enum MonterPosition
+{
     Attack,
     Defense
 }
 
-public enum DamageType {
+public enum DamageType
+{
     Battle,
     Effect,
 }
 
-public enum ActionStep {
+public enum ActionStep
+{
     None,
     ActionSelect,
     Zone,

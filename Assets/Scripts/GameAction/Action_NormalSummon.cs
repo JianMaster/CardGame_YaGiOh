@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Action_NormalSummon : IPlayerAction {
+public class Action_NormalSummon : IPlayerAction
+{
     public ActionType Type { get; } = ActionType.NormalSummon;
 
-    public bool CheckRule(CardBase card, Player player, GameState state) {
-        if (card.IsType(CardType.Monster)) {
+    public bool CheckRule(CardBase card, Player player, GameState state)
+    {
+        if (card.IsType(CardType.Monster))
+        {
             return false;
         }
 
@@ -17,23 +20,28 @@ public class Action_NormalSummon : IPlayerAction {
 
     }
 
-    public ActionStep GetNextStep(ActionContext ctx) {
+    public ActionStep GetNextStep(ActionContext ctx)
+    {
         return ActionStep.Zone;
     }
 
-    public IReadOnlyList<CardBase> GetTargetOptions(ActionContext ctx) {
+    public IReadOnlyList<CardBase> GetTargetOptions(ActionContext ctx)
+    {
         return new List<CardBase>();
     }
 
-    public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx) {
+    public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)
+    {
         return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
     }
 
-    public void Execute(ActionContext ctx, DuelAction duelAction) {
+    public void Execute(ActionContext ctx, DuelAction duelAction)
+    {
         var card = ctx.selectedCard;
         var player = ctx.player;
         var toZone = ctx.toZone;
-        if (!toZone.HasValue) {
+        if (!toZone.HasValue)
+        {
             Debug.LogError("No zone selected for normal summon.");
             return;
         }

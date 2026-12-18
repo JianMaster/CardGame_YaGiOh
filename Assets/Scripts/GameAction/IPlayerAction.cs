@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public interface IPlayerAction {
+public interface IPlayerAction
+{
     ActionType Type { get; }
     bool CheckRule(CardBase card, Player player, GameState state);
     ActionStep GetNextStep(ActionContext ctx);

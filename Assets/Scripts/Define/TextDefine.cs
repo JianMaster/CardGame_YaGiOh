@@ -1,4 +1,5 @@
-public enum Text_ID {
+public enum Text_ID
+{
     Draw,
     DrawInfo,
     NormalSummon,

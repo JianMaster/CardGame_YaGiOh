@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-public class InputManager : MonoBehaviour {
+public class InputManager : MonoBehaviour
+{
     [SerializeField] InputActionReference _confirm;
     [SerializeField] InputActionReference _left;
     [SerializeField] InputActionReference _right;
@@ -15,7 +16,8 @@ public class InputManager : MonoBehaviour {
 
     Dictionary<InputType, InputActionReference> _acitionsDic;
 
-    public void Start() {
+    public void Start()
+    {
         _acitionsDic = new() {
             {InputType.Confirm, _confirm},
             {InputType.Cancel, _cancel},
@@ -28,28 +30,36 @@ public class InputManager : MonoBehaviour {
     }
 
 
-    public void GetInput(ref InputData inputData) {
-        foreach (var action in _acitionsDic) {
-            if (action.Value.action.WasPressedThisFrame()) {
+    public void GetInput(ref InputData inputData)
+    {
+        foreach (var action in _acitionsDic)
+        {
+            if (action.Value.action.WasPressedThisFrame())
+            {
                 inputData[action.Key] = true;
             }
         }
     }
 }
 
-public class InputData {
+public class InputData
+{
     Dictionary<InputType, bool> _clicks;
-    public bool this[InputType key] {
-        get {
+    public bool this[InputType key]
+    {
+        get
+        {
             return _clicks[key];
         }
-        set {
+        set
+        {
             _clicks[key] = value;
         }
     }
 
 
-    public InputData() {
+    public InputData()
+    {
         _clicks = new() {
             {InputType.Confirm, false},
             {InputType.Cancel, false},
@@ -62,8 +72,10 @@ public class InputData {
 
     }
 
-    public void Reset() {
-        foreach (var command in _clicks.Keys.ToList()) {
+    public void Reset()
+    {
+        foreach (var command in _clicks.Keys.ToList())
+        {
             _clicks[command] = false;
         }
     }

@@ -1,4 +1,5 @@
-public class EffectContext {
+public class EffectContext
+{
     public Player activater;
     public Player opponent;
     public CardBase srcCard;
@@ -6,7 +7,8 @@ public class EffectContext {
     public Zone activeZone;
     public DuelAction duelAction;
 
-    public EffectContext(ActionContext ctx, DuelAction da) {
+    public EffectContext(ActionContext ctx, DuelAction da)
+    {
         activater = ctx.player;
         opponent = ctx.opponent;
         srcCard = ctx.selectedCard;

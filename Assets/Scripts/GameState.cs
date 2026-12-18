@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
 
-public class GameState {
+public class GameState
+{
     Player _player1;
     Player _player2;
     bool _first; // true为player1先手，false为后手
@@ -14,7 +15,8 @@ public class GameState {
     public Player CurOpponent => GetOpponent(CurOperator);
 
 
-    public GameState(bool first, PlayerData data1, PlayerData data2) {
+    public GameState(bool first, PlayerData data1, PlayerData data2)
+    {
         CurPhase = Phase.Draw;
 
         _first = first;
@@ -24,31 +26,39 @@ public class GameState {
         Debug.Log($"当前先手玩家：{(first ? 1 : 2)}");
     }
 
-    public Player GetOpponent(Player player) {
+    public Player GetOpponent(Player player)
+    {
         return player == _player1 ? _player2 : _player1;
     }
 
-    public void UpdateOperator(Player player) {
+    public void UpdateOperator(Player player)
+    {
         CurOperator = player;
     }
-    
-    public void NewTurn() {
+
+    public void NewTurn()
+    {
         UpdateOperator(TurnOwner);
         _player1.TurnStart();
         _player2.TurnStart();
     }
 
-    public void NextPhase() {
-        if (CurPhase == Phase.End) {
+    public void NextPhase()
+    {
+        if (CurPhase == Phase.End)
+        {
             Turn++;
             CurPhase = Phase.Draw;
             NewTurn();
         }
-        else {
-            if (Turn == 1 && CurPhase == Phase.Main1) {
+        else
+        {
+            if (Turn == 1 && CurPhase == Phase.Main1)
+            {
                 CurPhase = Phase.End;
             }
-            else {
+            else
+            {
                 CurPhase++;
             }
         }

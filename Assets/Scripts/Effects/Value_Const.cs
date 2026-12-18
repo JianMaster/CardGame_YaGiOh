@@ -1,9 +1,12 @@
-public class Value_Const : IValue {
+public class Value_Const : IValue
+{
     int _value;
-    public Value_Const(int value) {
+    public Value_Const(int value)
+    {
         _value = value;
     }
-    public int GetValue(EffectContext ctx) {
+    public int GetValue(EffectContext ctx)
+    {
         return _value;
     }
 }

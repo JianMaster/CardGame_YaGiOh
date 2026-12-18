@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 
-public class ActionContext {
+public class ActionContext
+{
     public bool nextPhase = false;
     public Player player;
     public Player opponent;
@@ -11,12 +12,14 @@ public class ActionContext {
     // バトルに関するcontext
     public bool isDirectAttack;
 
-    public ActionContext(Player player, Player opponent) {
+    public ActionContext(Player player, Player opponent)
+    {
         this.player = player;
         this.opponent = opponent;
     }
 
-    public void Reset() {
+    public void Reset()
+    {
         selectedCard = null;
         toZone = null;
         targetCard = null;

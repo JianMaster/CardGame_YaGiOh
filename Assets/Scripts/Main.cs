@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class Main : MonoBehaviour {
+public class Main : MonoBehaviour
+{
     GameController _game;
     GameState _state;
     InteractionController _interaction;
@@ -10,11 +11,12 @@ public class Main : MonoBehaviour {
     [SerializeField] PlayerData data1;
     [SerializeField] PlayerData data2;
     InputData _inputData = new();
-    
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start() {
+    void Start()
+    {
         _state = new(player1_first, data1, data2);
-        ActionQuery query  = new();
+        ActionQuery query = new();
         _interaction = new(_state, query);
         _game = new(_state);
 
@@ -22,7 +24,8 @@ public class Main : MonoBehaviour {
     }
 
     // Update is called once per frame
-    void Update() {
+    void Update()
+    {
         _inputManager.GetInput(ref _inputData);
 
         (IPlayerAction action, ActionContext ctx) = _interaction.GetAction(_inputData);
@@ -30,7 +33,8 @@ public class Main : MonoBehaviour {
 
     }
 
-    void LateUpdate() {
+    void LateUpdate()
+    {
         _inputData.Reset();
     }
 }

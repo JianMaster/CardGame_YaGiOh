@@ -1,4 +1,5 @@
-public class DamageEvent : IGameEvent {
+public class DamageEvent : IGameEvent
+{
     public DamageType type;
     public Player source;
     public Player target;

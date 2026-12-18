@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 
-public class ActionQuery {
+public class ActionQuery
+{
     Dictionary<ActionType, IPlayerAction> _actionMap;
-    public ActionQuery() {
+    public ActionQuery()
+    {
         _actionMap = new() {
             { ActionType.NormalSummon, new Action_NormalSummon() },
             { ActionType.Attack, new Action_Attack() },
@@ -12,20 +14,25 @@ public class ActionQuery {
         };
     }
 
-    public List<IPlayerAction> GetAvailableAction(CardBase card, Player player, GameState state) {
+    public List<IPlayerAction> GetAvailableAction(CardBase card, Player player, GameState state)
+    {
         List<IPlayerAction> list = new();
-        if (player != state.CurOperator || card.Owner != player) { // 奪われたカードとフェルト魔法を考えない
+        if (player != state.CurOperator || card.Owner != player)
+        { // 奪われたカードとフェルト魔法を考えない
             return list;
         }
         var avalSet = Enum.GetValues(typeof(ActionType));
-        foreach (ActionType actionType in avalSet) {
+        foreach (ActionType actionType in avalSet)
+        {
             IPlayerAction action = _actionMap[actionType];
             bool rulePass = action.CheckRule(card, player, state);
             bool effectPass = true;
-            if (card.HasEffect) {
+            if (card.HasEffect)
+            {
                 effectPass = card.Effect.CheckRule(actionType, state);
             }
-            if (rulePass && effectPass) {
+            if (rulePass && effectPass)
+            {
                 list.Add(action);
             }
         }
