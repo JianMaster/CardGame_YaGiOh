@@ -6,7 +6,7 @@ public class Action_Activate : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.Activate;
 
-    public bool CheckRule(CardBase card, Player player, GameState state)
+    public bool CheckRule(Card card, Player player, GameState state)
     {
         if (!card.HasEffect) return false;
         // 虽然原游戏中卡牌不止在场上可以发动，但目前的数据中没有那样的卡，所有先不做
@@ -67,9 +67,9 @@ public class Action_Activate : IPlayerAction
         }
     }
 
-    public IReadOnlyList<CardBase> GetTargetOptions(ActionContext ctx)
+    public IReadOnlyList<Card> GetTargetOptions(ActionContext ctx)
     {
-        return new List<CardBase>();
+        return new List<Card>();
     }
 
     public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)

@@ -4,7 +4,7 @@ public class Action_Set : IPlayerAction
 {
     public ActionType Type => ActionType.Set;
 
-    public bool CheckRule(CardBase card, Player player, GameState state)
+    public bool CheckRule(Card card, Player player, GameState state)
     {
         return state.CurPhase == Phase.Main1 &&
         card.Zone.type == ZoneType.Hand &&
@@ -17,13 +17,12 @@ public class Action_Set : IPlayerAction
         var card = ctx.selectedCard;
         var p = ctx.player;
         var to = ctx.toZone.Value;
-        p.MoveCard(card, to.type, to.slot);
-        duelAction.Set(card);
+
         if (card.IsType(CardType.Monster))
         {
-            p.OnSummon();
-            duelAction.ChangePosition(card, MonterPosition.Defense);
+            p.OnNormalSummon();
         }
+        duelAction.Set(card, to);
 
     }
 
@@ -32,7 +31,7 @@ public class Action_Set : IPlayerAction
         return ActionStep.Zone;
     }
 
-    public IReadOnlyList<CardBase> GetTargetOptions(ActionContext ctx)
+    public IReadOnlyList<Card> GetTargetOptions(ActionContext ctx)
     {
         throw new System.NotImplementedException();
     }

@@ -7,13 +7,13 @@ public class Player
     public int ID { get; private set; }
     public int LifePoint { get; private set; } = GameDefines.LIFEPOINT;
     PlayerData _data;
-    Dictionary<ZoneType, List<CardBase>> _zone;
-    List<CardBase> _hand = new();
-    List<CardBase> _deck = new();
+    Dictionary<ZoneType, List<Card>> _zone;
+    List<Card> _hand = new();
+    List<Card> _deck = new();
     // List<Card> _extraDeck = new();
-    List<CardBase> _GY = new();
-    List<CardBase> _monsterZone = new() { null, null, null, null, null };
-    List<CardBase> _spellTrapZone = new() { null, null, null, null, null };
+    List<Card> _GY = new();
+    List<Card> _monsterZone = new() { null, null, null, null, null };
+    List<Card> _spellTrapZone = new() { null, null, null, null, null };
     Dictionary<ZoneType, int> _zoneSlotDic;
 
     public int NormalSummonCount { get; private set; }
@@ -38,7 +38,7 @@ public class Player
         string[] cardIds = data.Deck.Split(' ');
         foreach (var cardId in cardIds)
         {
-            CardBase card = CardFactory.CreateInstance(cardId, this);
+            Card card = CardFactory.CreateInstance(cardId, this);
             if (card != null)
             {
                 _deck.Add(card);
@@ -47,12 +47,12 @@ public class Player
         }
     }
 
-    public void MoveCard(CardBase card, ZoneType to, int toId = -1)
+    public void MoveCard(Card card, ZoneType to, int toSlot = -1)
     {
         ZoneType from = card.Zone.type;
         int fromId = card.Zone.slot;
-        List<CardBase> fromZone = _zone[from];
-        List<CardBase> toZone = _zone[to];
+        List<Card> fromZone = _zone[from];
+        List<Card> toZone = _zone[to];
         bool fromField = from == ZoneType.Monster || from == ZoneType.SpellTrap;
         bool toField = to == ZoneType.Monster || to == ZoneType.SpellTrap;
         if (fromField)
@@ -66,7 +66,7 @@ public class Player
 
         if (toField)
         {
-            toZone[toId] = card;
+            toZone[toSlot] = card;
         }
         else
         {
@@ -82,7 +82,7 @@ public class Player
 
     void RecalcuteCardPos(ZoneType zoneType)
     {
-        List<CardBase> zone = _zone[zoneType];
+        List<Card> zone = _zone[zoneType];
         for (int i = 0; i < zone.Count; ++i)
         {
             zone[i]?.ChangeZone(zoneType, i);
@@ -119,7 +119,7 @@ public class Player
         }
     }
 
-    public IReadOnlyList<CardBase> GetZone(ZoneType zoneType)
+    public IReadOnlyList<Card> GetZone(ZoneType zoneType)
     {
         return _zone[zoneType];
     }
@@ -152,14 +152,14 @@ public class Player
         return zones;
     }
 
-    public void OnSummon()
+    public void OnNormalSummon()
     {
         NormalSummonCount++;
     }
 
-    public IReadOnlyList<CardBase> GetAttackTarget()
+    public IReadOnlyList<Card> GetAttackTarget()
     {
-        List<CardBase> targets = new();
+        List<Card> targets = new();
         for (int i = 0; i < _monsterZone.Count; ++i)
         {
             if (_monsterZone[i] != null)

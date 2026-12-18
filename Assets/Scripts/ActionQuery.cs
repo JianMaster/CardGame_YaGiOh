@@ -14,7 +14,7 @@ public class ActionQuery
         };
     }
 
-    public List<IPlayerAction> GetAvailableAction(CardBase card, Player player, GameState state)
+    public List<IPlayerAction> GetAvailableAction(Card card, Player player, GameState state)
     {
         List<IPlayerAction> list = new();
         if (player != state.CurOperator || card.Owner != player)

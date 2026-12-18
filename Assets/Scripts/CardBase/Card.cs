@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-public class CardBase
+public class Card
 {
     CardData _data;
     Effect _effect;
@@ -24,7 +24,7 @@ public class CardBase
     public bool HasEffect => _effect != null;
     public int EffectSpeed => Effect.SpellSpeed;
 
-    public CardBase(CardData data, Player belong)
+    public Card(CardData data, Player belong)
     {
         _data = data;
         Owner = belong;
@@ -63,6 +63,11 @@ public class CardBase
         {
             IsSetTurn = true;
         }
+    }
+
+    public void ChangePosition(MonterPosition position)
+    {
+        _monster?.ChangePosition(position);
     }
     public void TurnStart()
     {

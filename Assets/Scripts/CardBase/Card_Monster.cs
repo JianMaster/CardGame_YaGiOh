@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 public class Card_Monster
 {
-    CardBase _card;
-    public CardBase Card => _card;
+    Card _card;
+    public Card Card => _card;
     public MonsterAttribute Attribute { get; protected set; }
     public MonsterType Type { get; protected set; }
     public MonterPosition Position { get; protected set; }
@@ -15,7 +15,7 @@ public class Card_Monster
     public int AttackCount { get; private set; }
     public int ChangePositionCount { get; private set; }
 
-    public Card_Monster(CardBase card)
+    public Card_Monster(Card card)
     {
         _card = card;
         CardData data = card.Data;
@@ -26,13 +26,6 @@ public class Card_Monster
         Def = data.def;
         TurnStart();
     }
-
-    public void OnNormalSummon()
-    {
-        _card.ChangeFace(CardFace.FaceUp);
-        Position = MonterPosition.Attack;
-    }
-
 
     public void ChangePosition(MonterPosition position)
     {

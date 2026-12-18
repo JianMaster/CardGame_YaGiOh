@@ -6,7 +6,7 @@ public class Action_NormalSummon : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.NormalSummon;
 
-    public bool CheckRule(CardBase card, Player player, GameState state)
+    public bool CheckRule(Card card, Player player, GameState state)
     {
         if (card.IsType(CardType.Monster))
         {
@@ -25,9 +25,9 @@ public class Action_NormalSummon : IPlayerAction
         return ActionStep.Zone;
     }
 
-    public IReadOnlyList<CardBase> GetTargetOptions(ActionContext ctx)
+    public IReadOnlyList<Card> GetTargetOptions(ActionContext ctx)
     {
-        return new List<CardBase>();
+        return new List<Card>();
     }
 
     public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)
@@ -45,9 +45,8 @@ public class Action_NormalSummon : IPlayerAction
             Debug.LogError("No zone selected for normal summon.");
             return;
         }
-        player.OnSummon();
-        card.Monster?.OnNormalSummon();
-        player.MoveCard(card, toZone.Value.type, toZone.Value.slot);
+        player.OnNormalSummon();
+        duelAction.NormalSummon(card, toZone.Value);
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), player.ID, card.Name, toZone.Value.slot));
     }
 

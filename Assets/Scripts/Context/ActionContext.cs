@@ -5,9 +5,9 @@ public class ActionContext
     public bool nextPhase = false;
     public Player player;
     public Player opponent;
-    public CardBase selectedCard = null;
+    public Card selectedCard = null;
     public Zone? toZone;
-    public CardBase targetCard = null;
+    public Card targetCard = null;
 
     // バトルに関するcontext
     public bool isDirectAttack;

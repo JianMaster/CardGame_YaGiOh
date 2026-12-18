@@ -154,7 +154,7 @@ public class InteractionController
     }
 
     int _selectTargetId = DEFAULT_ID;
-    IReadOnlyList<CardBase> _targets = new List<CardBase>();
+    IReadOnlyList<Card> _targets = new List<Card>();
     void SelectTarget(InputData inputData, IPlayerAction action, ActionContext ctx)
     {
         if (TryGetSelect(inputData, ref _selectTargetId, _targets.Count))

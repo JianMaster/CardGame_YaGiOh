@@ -21,7 +21,7 @@ public class DuelAction
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.Draw), player.ID, count, hand.Count));
     }
 
-    public void Destroy(CardBase card)
+    public void Destroy(Card card)
     {
         var player = card.Owner;
         player.MoveCard(card, ZoneType.GY);
@@ -29,7 +29,7 @@ public class DuelAction
         Debug.Log(TextData.Instance.GetFormatText(Text_ID.Destroy, player.ID, card.Name));
     }
 
-    public void Damage(Player p1, Player p2, int v, DamageType type, CardBase c1, CardBase c2 = null)
+    public void Damage(Player p1, Player p2, int v, DamageType type, Card c1, Card c2 = null)
     {
         p2.ChangeHp(-v);
         var info = new DamageEvent()
@@ -43,27 +43,36 @@ public class DuelAction
         EventSystem.Trigger(info);
     }
 
-    public void Heal(Player p1, Player p2, int v, CardBase c1)
+    public void Heal(Player p1, Player p2, int v, Card c1)
     {
         p2.ChangeHp(v);
     }
 
-    public void Set(CardBase card)
+    public void Set(Card card, Zone to)
     {
-        if (card.Face == CardFace.FaceUp)
-            card.ChangeFace(CardFace.FaceDown);
+        Player player = card.Owner;
+        player.MoveCard(card, to.type, to.slot);
+        card.ChangeFace(CardFace.FaceDown);
+        card.ChangePosition(MonterPosition.Defense);
     }
 
-    public void Flip(CardBase card)
+    public void Flip(Card card)
     {
         if (card.Face == CardFace.FaceDown)
             card.ChangeFace(CardFace.FaceUp);
     }
 
-    public void ChangePosition(CardBase card, MonterPosition position)
+    public void ChangePosition(Card card, MonterPosition position)
     {
-        if (card.IsType(CardType.Monster))
-            card.Monster.ChangePosition(position);
+        card.ChangePosition(position);
+    }
+
+    public void NormalSummon(Card card, Zone to)
+    {
+        var player = card.Owner;
+        player.MoveCard(card, to.type, to.slot);
+        card.ChangeFace(CardFace.FaceUp);
+        card.ChangePosition(MonterPosition.Attack);
     }
 
 }
