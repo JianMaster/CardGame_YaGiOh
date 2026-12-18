@@ -19,10 +19,10 @@ public class Action_Set : IPlayerAction
         var to = ctx.toZone.Value;
         p.MoveCard(card, to.type, to.slot);
         duelAction.Set(card);
-        if (card is Card_Monster monster)
+        if (card.IsType(CardType.Monster))
         {
             p.OnSummon();
-            duelAction.ChangePosition(monster, MonterPosition.Defense);
+            duelAction.ChangePosition(card, MonterPosition.Defense);
         }
 
     }

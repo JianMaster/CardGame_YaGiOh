@@ -6,13 +6,13 @@ public class Action_Attack : IPlayerAction {
     public ActionType Type { get; } = ActionType.Attack;
 
     public bool CheckRule(CardBase card, Player player, GameState state) {
-        if (card is not Card_Monster) {
+        if (!card.IsType(CardType.Monster)) {
             return false;
         }
-        Card_Monster monster = card as Card_Monster;
+        Card_Monster monster = card.Monster;
 
         return state.CurPhase == Phase.Battle &&
-        monster.Zone.type == ZoneType.Monster &&
+        card.Zone.type == ZoneType.Monster &&
         monster.Position == MonterPosition.Attack &&
         monster.AttackCount < GameDefines.TURN_ATTACK_COUNT;
     }
@@ -20,16 +20,12 @@ public class Action_Attack : IPlayerAction {
     public void Execute(ActionContext ctx, DuelAction duelAction) {
         var attacker = ctx.player;
         var defender = ctx.opponent;
-        var attackMonster = ctx.selectedCard as Card_Monster;
-        var targetMonster = ctx.targetCard as Card_Monster;
-        ctx.damageType = DamageType.Battle;
+        var attackMonster = ctx.selectedCard.Monster;
+        var targetMonster = ctx.targetCard.Monster;
 
         BeforeAttack(ctx);
         if (ctx.isDirectAttack) {
             Debug.Log(TextData.Instance.GetText(Text_ID.DirectAttack));
-            ctx.damage = attackMonster.Atk;
-            ctx.damageSource = attacker;
-            ctx.damageTarget = defender;
             duelAction.Damage(attacker, defender, attackMonster.Atk, DamageType.Battle, attackMonster);
         }
         else {
@@ -37,17 +33,12 @@ public class Action_Attack : IPlayerAction {
             if (targetMonster.Position == MonterPosition.Attack) {
                 int atk1 = attackMonster.Atk, atk2 = targetMonster.Atk;
                 int damage = Math.Abs(atk1 - atk2);
-                ctx.damage = damage;
                 Debug.Log(TextData.Instance.GetFormatText(Text_ID.Attack_2, attackMonster.Name, atk1, targetMonster.Name, atk2));
                 if (atk1 > atk2) {
-                    ctx.damageSource = attacker;
-                    ctx.damageTarget = defender;
                     duelAction.Damage(attacker, defender, damage, DamageType.Battle, attackMonster, targetMonster);
                     duelAction.Destroy(targetMonster);
                 }
                 else if (atk2 > atk1) {
-                    ctx.damageSource = defender;
-                    ctx.damageTarget = attacker;
                     duelAction.Damage(defender, attacker, damage, DamageType.Battle, targetMonster, attackMonster);
                     duelAction.Destroy(attackMonster);
                 }
@@ -64,9 +55,6 @@ public class Action_Attack : IPlayerAction {
                 }
                 else if (def > atk) {
                     int damage = def - atk;
-                    ctx.damage = damage;
-                    ctx.damageSource = defender;
-                    ctx.damageTarget = attacker;
                     duelAction.Damage(defender, attacker, damage, DamageType.Battle, targetMonster, attackMonster);
                 }
             }
@@ -76,12 +64,12 @@ public class Action_Attack : IPlayerAction {
     }
 
     void BeforeAttack(ActionContext ctx) {
-        (ctx.selectedCard as Card_Monster).BeforeAttack(true);
-        (ctx.targetCard as Card_Monster)?.BeforeAttack(false);
+        ctx.selectedCard.Monster.BeforeAttack(true);
+        ctx.targetCard.Monster.BeforeAttack(false);
     }
     void AfterAttack(ActionContext ctx) {
-        (ctx.selectedCard as Card_Monster).AfterAttack(true);
-        (ctx.targetCard as Card_Monster)?.AfterAttack(false);
+        ctx.selectedCard.Monster.AfterAttack(true);
+        ctx.targetCard.Monster.AfterAttack(false);
     }
 
     public IReadOnlyList<CardBase> GetTargetOptions(ActionContext ctx) {

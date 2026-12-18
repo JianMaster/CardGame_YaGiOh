@@ -10,10 +10,6 @@ public class ActionContext {
 
     // バトルに関するcontext
     public bool isDirectAttack;
-    public DamageType damageType = DamageType.Battle;
-    public int damage = 0;
-    public Player damageSource = null;
-    public Player damageTarget = null;
 
     public ActionContext(Player player, Player opponent) {
         this.player = player;

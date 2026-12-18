@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 
-public abstract class CardBase
+public class CardBase
 {
-    protected CardData _data;
-    protected Effect _effect;
+    CardData _data;
+    Effect _effect;
+    Card_Monster _monster;
 
     public Player Owner { get; protected set; }
     public Zone Zone { get; protected set; }
@@ -12,13 +13,14 @@ public abstract class CardBase
     public bool OnField => Zone.type == FieldZone;
 
     public CardFace Face { get; protected set; } = CardFace.FaceUp;
-    public bool SetTurn { get; protected set; } = false;
+    public bool IsSetTurn { get; protected set; } = false;
 
     public string ID { get; protected set; }
     public string Name { get; protected set; }
     public CardType CardType { get; protected set; }
     public CardData Data => _data;
     public Effect Effect => _effect;
+    public Card_Monster Monster => _monster;
     public bool HasEffect => _effect != null;
     public int EffectSpeed => Effect.SpellSpeed;
 
@@ -29,11 +31,20 @@ public abstract class CardBase
         ID = data.id;
         Name = data.cardName;
         CardType = data.cardType;
+        if (CardType == CardType.Monster)
+        {
+            _monster = new Card_Monster(this);
+        }
     }
 
     public void InitEffect(Effect effect)
     {
         _effect = effect;
+    }
+
+    public bool IsType(CardType cardType)
+    {
+        return CardType == cardType;
     }
 
     public void ChangeZone(ZoneType type, int slot)
@@ -50,11 +61,15 @@ public abstract class CardBase
         Face = face;
         if (face == CardFace.FaceDown)
         {
-            SetTurn = true;
+            IsSetTurn = true;
         }
     }
-    public abstract void TurnStart();
-    public virtual string ShowInfo()
+    public void TurnStart()
+    {
+        IsSetTurn = false;
+        _monster?.TurnStart();
+    }
+    public string ShowInfo()
     {
         return Name;
     }

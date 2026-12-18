@@ -101,10 +101,10 @@ public class Player
 
     public void TurnEnd() { }
 
-    public void ChangeHp(int damage)
+    public void ChangeHp(int value)
     {
-        LifePoint += damage;
-        Log($"生命变化：{damage}, 生命值剩余{LifePoint}");
+        LifePoint += value;
+        Log($"生命变化：{value}, 生命值剩余{LifePoint}");
         if (LifePoint <= 0)
         {
             Log($"游戏结束");
@@ -171,9 +171,9 @@ public class Player
         if (targets.Count == 0)
         {
             // 没有攻击目标，则攻击玩家
-            CardBase player = new Card_Monster(new CardData(), this);
-            player.ChangeZone(ZoneType.Monster, GameDefines.PLAYER_ZONE);
-            targets.Add(player);
+            // CardBase player = new Card_Monster(new CardData(), this);
+            // player.ChangeZone(ZoneType.Monster, GameDefines.PLAYER_ZONE);
+            // targets.Add(player);
         }
 
         return targets;

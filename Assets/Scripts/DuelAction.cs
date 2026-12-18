@@ -62,8 +62,8 @@ public class DuelAction
 
     public void ChangePosition(CardBase card, MonterPosition position)
     {
-        if (card is Card_Monster monster)
-            monster.ChangePosition(position);
+        if (card.IsType(CardType.Monster))
+            card.Monster.ChangePosition(position);
     }
 
 }

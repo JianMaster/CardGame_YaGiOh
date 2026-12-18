@@ -29,7 +29,7 @@ public class Action_Activate : IPlayerAction
         {
             if (card.EffectSpeed == 1 && state.CurPhase != Phase.Main1)
                 return false;
-            if (card.EffectSpeed > 1 && card.CardType != CardType.Monster && card.SetTurn)
+            if (card.EffectSpeed > 1 && card.CardType != CardType.Monster && card.IsSetTurn)
                 return false;
             if (card.CardType == CardType.Monster && card.Face == CardFace.FaceDown)
                 return false;

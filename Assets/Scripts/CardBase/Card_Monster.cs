@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 
-public class Card_Monster : CardBase
+public class Card_Monster
 {
+    CardBase _card;
+    public CardBase Card => _card;
     public MonsterAttribute Attribute { get; protected set; }
     public MonsterType Type { get; protected set; }
     public MonterPosition Position { get; protected set; }
@@ -13,8 +15,10 @@ public class Card_Monster : CardBase
     public int AttackCount { get; private set; }
     public int ChangePositionCount { get; private set; }
 
-    public Card_Monster(CardData data, Player player) : base(data, player)
+    public Card_Monster(CardBase card)
     {
+        _card = card;
+        CardData data = card.Data;
         Attribute = data.attribute;
         Type = data.type;
         Level = data.level;
@@ -25,14 +29,10 @@ public class Card_Monster : CardBase
 
     public void OnNormalSummon()
     {
-        Face = CardFace.FaceUp;
+        _card.ChangeFace(CardFace.FaceUp);
         Position = MonterPosition.Attack;
     }
 
-    public void AttackFlip()
-    {
-        Face = CardFace.FaceUp;
-    }
 
     public void ChangePosition(MonterPosition position)
     {
@@ -50,16 +50,9 @@ public class Card_Monster : CardBase
         }
     }
 
-    public override void TurnStart()
+    public void TurnStart()
     {
-        SetTurn = false;
         AttackCount = 0;
         ChangePositionCount = 0;
-    }
-
-    public override string ShowInfo()
-    {
-        string info = $"名称：{Name}, 攻击力：{Atk}, 防御力：{Def}";
-        return info;
     }
 }
