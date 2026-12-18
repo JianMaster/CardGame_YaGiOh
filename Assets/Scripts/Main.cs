@@ -26,16 +26,12 @@ public class Main : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        _inputData.Reset();
         _inputManager.GetInput(ref _inputData);
 
         (IPlayerAction action, ActionContext ctx) = _interaction.GetAction(_inputData);
         _game.ExcuteCommand(action, ctx);
 
-    }
-
-    void LateUpdate()
-    {
-        _inputData.Reset();
     }
 }
 

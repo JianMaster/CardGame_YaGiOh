@@ -9,8 +9,6 @@ public class Action_Activate : IPlayerAction
     public bool CheckRule(Card card, Player player, GameState state)
     {
         if (!card.HasEffect) return false;
-        // 虽然原游戏中卡牌不止在场上可以发动，但目前的数据中没有那样的卡，所有先不做
-        // 做的话需要把条件判断改到效果condition中
         // 原作でのカード効果はフェルトで発動するとは限らないが、今はそんなカードを配置してないから、飛ばしておく
         //　もし追加すれば、以下の判定をEffectのconditionに入れる
 
