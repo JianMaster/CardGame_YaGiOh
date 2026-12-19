@@ -18,6 +18,24 @@ public class InteractionController
         _curStep = ActionStep.None;
     }
 
+    int _answerId = DEFAULT_ID;
+    public void SelectTarget(InputData input, ISelectRequest req)
+    {
+        if (TryGetSelect(input, ref _answerId, req.Count))
+            Debug.Log(_answerId);
+
+        if (input[InputType.Confirm] && _answerId != DEFAULT_ID)
+        {
+            req.SetResult(_answerId);
+            _answerId = DEFAULT_ID;
+        }
+        else if (input[InputType.Cancel] && req.CanCancel)
+        {
+            req.Cancel();
+            _answerId = DEFAULT_ID;
+        }
+    }
+
     bool TryGetSelect(InputData inputData, ref int selectId, int count)
     {
         if (count == 0)

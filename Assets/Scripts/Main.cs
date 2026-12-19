@@ -28,6 +28,11 @@ public class Main : MonoBehaviour
     {
         _inputData.Reset();
         _inputManager.GetInput(ref _inputData);
+        if (DuelAction.SelectRequest != null)
+        {
+            _interaction.SelectTarget(_inputData, DuelAction.SelectRequest);
+            return;
+        }
 
         (IPlayerAction action, ActionContext ctx) = _interaction.GetAction(_inputData);
         _game.ExcuteCommand(action, ctx);

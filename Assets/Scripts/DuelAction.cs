@@ -1,8 +1,25 @@
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public static class DuelAction
 {
+    public static ISelectRequest SelectRequest { get; private set; }
+    async public static Task<T> SelectTarget<T>(IReadOnlyList<T> targets, bool canCancel)
+    {
+        try
+        {
+            var tcs = new TaskCompletionSource<T>();
+            SelectRequest = new SelectRequest<T>(targets, canCancel, tcs);
+
+            return await tcs.Task;
+        }
+        finally
+        {
+            SelectRequest = null;
+        }
+    }
     public static void Draw(Player player, int count)
     {
         var deck = player.GetZone(ZoneType.Deck);
