@@ -9,5 +9,5 @@ public interface IPlayerAction
     ActionStep GetNextStep(ActionContext ctx);
     IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx);
     IReadOnlyList<Card> GetTargetOptions(ActionContext ctx);
-    void Execute(ActionContext ctx, DuelAction duelAction);
+    void Execute(ActionContext ctx);
 }

@@ -38,7 +38,7 @@ public class Action_Activate : IPlayerAction
         return false;
     }
 
-    public void Execute(ActionContext ctx, DuelAction duelAction)
+    public void Execute(ActionContext ctx)
     {
         var player = ctx.player;
         var card = ctx.selectedCard;
@@ -46,7 +46,7 @@ public class Action_Activate : IPlayerAction
         var toZone = ctx.toZone;
         var effect = card.Effect;
 
-        EffectContext context = new(ctx, duelAction);
+        EffectContext context = new(ctx);
         if (toZone.HasValue)
         {
             player.MoveCard(card, toZone.Value.type, toZone.Value.slot);
@@ -54,7 +54,7 @@ public class Action_Activate : IPlayerAction
 
         if (card.Face == CardFace.FaceDown && card.CardType != CardType.Monster)
         {
-            duelAction.Flip(card);
+            DuelAction.Flip(card);
         }
 
         effect.First.Excute(context);

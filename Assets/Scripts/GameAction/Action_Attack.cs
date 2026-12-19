@@ -20,7 +20,7 @@ public class Action_Attack : IPlayerAction
         monster.AttackCount < GameDefines.TURN_ATTACK_COUNT;
     }
 
-    public void Execute(ActionContext ctx, DuelAction duelAction)
+    public void Execute(ActionContext ctx)
     {
         var attacker = ctx.player;
         var defender = ctx.opponent;
@@ -31,7 +31,7 @@ public class Action_Attack : IPlayerAction
         if (ctx.isDirectAttack)
         {
             Debug.Log(TextData.Instance.GetText(Text_ID.DirectAttack));
-            duelAction.Damage(attacker, defender, attackCard.Monster.Atk, DamageType.Battle, attackCard);
+            DuelAction.Damage(attacker, defender, attackCard.Monster.Atk, DamageType.Battle, attackCard);
         }
         else
         {
@@ -43,18 +43,18 @@ public class Action_Attack : IPlayerAction
                 Debug.Log(TextData.Instance.GetFormatText(Text_ID.Attack_2, attackCard.Name, atk1, targetCard.Name, atk2));
                 if (atk1 > atk2)
                 {
-                    duelAction.Damage(attacker, defender, damage, DamageType.Battle, attackCard, targetCard);
-                    duelAction.Destroy(targetCard);
+                    DuelAction.Damage(attacker, defender, damage, DamageType.Battle, attackCard, targetCard);
+                    DuelAction.Destroy(targetCard);
                 }
                 else if (atk2 > atk1)
                 {
-                    duelAction.Damage(defender, attacker, damage, DamageType.Battle, targetCard, attackCard);
-                    duelAction.Destroy(attackCard);
+                    DuelAction.Damage(defender, attacker, damage, DamageType.Battle, targetCard, attackCard);
+                    DuelAction.Destroy(attackCard);
                 }
                 else
                 {
-                    duelAction.Destroy(attackCard);
-                    duelAction.Destroy(targetCard);
+                    DuelAction.Destroy(attackCard);
+                    DuelAction.Destroy(targetCard);
                 }
             }
             else
@@ -63,12 +63,12 @@ public class Action_Attack : IPlayerAction
                 Debug.Log(TextData.Instance.GetFormatText(Text_ID.Attack_3, attackCard.Name, atk, targetCard.Name, def));
                 if (atk > def)
                 {
-                    duelAction.Destroy(targetCard);
+                    DuelAction.Destroy(targetCard);
                 }
                 else if (def > atk)
                 {
                     int damage = def - atk;
-                    duelAction.Damage(defender, attacker, damage, DamageType.Battle, targetCard, attackCard);
+                    DuelAction.Damage(defender, attacker, damage, DamageType.Battle, targetCard, attackCard);
                 }
             }
         }

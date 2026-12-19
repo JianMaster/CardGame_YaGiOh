@@ -9,6 +9,6 @@ public class EffectAction_Damage : IEffectAction
     }
     public void Excute(EffectContext ctx)
     {
-        ctx.duelAction.Damage(ctx.activater, _selector.Select(ctx), _value.GetValue(ctx), DamageType.Effect, ctx.srcCard);
+        DuelAction.Damage(ctx.activater, _selector.Select(ctx), _value.GetValue(ctx), DamageType.Effect, ctx.srcCard);
     }
 }

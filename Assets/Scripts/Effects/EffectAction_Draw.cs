@@ -9,6 +9,6 @@ public class EffectAction_Draw : IEffectAction
     }
     public void Excute(EffectContext ctx)
     {
-        ctx.duelAction.Draw(_selector.Select(ctx), _value.GetValue(ctx));
+        DuelAction.Draw(_selector.Select(ctx), _value.GetValue(ctx));
     }
 }

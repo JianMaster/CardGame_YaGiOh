@@ -9,6 +9,6 @@ public class EffectAction_Heal : IEffectAction
     }
     public void Excute(EffectContext ctx)
     {
-        ctx.duelAction.Heal(ctx.activater, _selector.Select(ctx), _value.GetValue(ctx), ctx.srcCard);
+        DuelAction.Heal(ctx.activater, _selector.Select(ctx), _value.GetValue(ctx), ctx.srcCard);
     }
 }

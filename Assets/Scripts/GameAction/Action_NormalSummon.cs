@@ -35,7 +35,7 @@ public class Action_NormalSummon : IPlayerAction
         return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
     }
 
-    public void Execute(ActionContext ctx, DuelAction duelAction)
+    public void Execute(ActionContext ctx)
     {
         var card = ctx.selectedCard;
         var player = ctx.player;
@@ -46,7 +46,7 @@ public class Action_NormalSummon : IPlayerAction
             return;
         }
         player.OnNormalSummon();
-        duelAction.NormalSummon(card, toZone.Value);
+        DuelAction.NormalSummon(card, toZone.Value);
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), player.ID, card.Name, toZone.Value.slot));
     }
 

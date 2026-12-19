@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class DuelAction
+public static class DuelAction
 {
-    public void Draw(Player player, int count)
+    public static void Draw(Player player, int count)
     {
         var deck = player.GetZone(ZoneType.Deck);
         var hand = player.GetZone(ZoneType.Hand);
@@ -21,7 +21,7 @@ public class DuelAction
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.Draw), player.ID, count, hand.Count));
     }
 
-    public void Destroy(Card card)
+    public static void Destroy(Card card)
     {
         var player = card.Owner;
         player.MoveCard(card, ZoneType.GY);
@@ -29,7 +29,7 @@ public class DuelAction
         Debug.Log(TextData.Instance.GetFormatText(Text_ID.Destroy, player.ID, card.Name));
     }
 
-    public void Damage(Player p1, Player p2, int v, DamageType type, Card c1, Card c2 = null)
+    public static void Damage(Player p1, Player p2, int v, DamageType type, Card c1, Card c2 = null)
     {
         p2.ChangeHp(-v);
         var info = new DamageEvent()
@@ -43,12 +43,12 @@ public class DuelAction
         EventSystem.Trigger(info);
     }
 
-    public void Heal(Player p1, Player p2, int v, Card c1)
+    public static void Heal(Player p1, Player p2, int v, Card c1)
     {
         p2.ChangeHp(v);
     }
 
-    public void Set(Card card, Zone to)
+    public static void Set(Card card, Zone to)
     {
         Player player = card.Owner;
         player.MoveCard(card, to.type, to.slot);
@@ -56,18 +56,18 @@ public class DuelAction
         card.ChangePosition(MonterPosition.Defense);
     }
 
-    public void Flip(Card card)
+    public static void Flip(Card card)
     {
         if (card.Face == CardFace.FaceDown)
             card.ChangeFace(CardFace.FaceUp);
     }
 
-    public void ChangePosition(Card card, MonterPosition position)
+    public static void ChangePosition(Card card, MonterPosition position)
     {
         card.ChangePosition(position);
     }
 
-    public void NormalSummon(Card card, Zone to)
+    public static void NormalSummon(Card card, Zone to)
     {
         var player = card.Owner;
         player.MoveCard(card, to.type, to.slot);

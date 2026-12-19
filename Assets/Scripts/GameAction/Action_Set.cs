@@ -12,7 +12,7 @@ public class Action_Set : IPlayerAction
         player.GetAvailableZoneCount(card.FieldZone) > 0;
     }
 
-    public void Execute(ActionContext ctx, DuelAction duelAction)
+    public void Execute(ActionContext ctx)
     {
         var card = ctx.selectedCard;
         var p = ctx.player;
@@ -22,7 +22,7 @@ public class Action_Set : IPlayerAction
         {
             p.OnNormalSummon();
         }
-        duelAction.Set(card, to);
+        DuelAction.Set(card, to);
 
     }
 
