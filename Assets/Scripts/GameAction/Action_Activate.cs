@@ -5,6 +5,19 @@ using UnityEngine;
 public class Action_Activate : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.Activate;
+    public bool NeedChoose => _card.Zone.type == ZoneType.Hand && _card.CardType == CardType.Spell;
+    Player _curPlayer;
+    Player _oppPlayer;
+    Card _card;
+    Zone _activeZone;
+
+    public void Init(ActionContext ctx)
+    {
+        _curPlayer = ctx.player;
+        _oppPlayer = ctx.opponent;
+        _card = ctx.selectedCard;
+        _activeZone = ctx.toZone ?? _card.Zone;
+    }
 
     public bool CheckRule(Card card, Player player, GameState state)
     {
@@ -38,52 +51,38 @@ public class Action_Activate : IPlayerAction
         return false;
     }
 
-    public void Execute(ActionContext ctx)
+    public void Execute()
     {
-        var player = ctx.player;
-        var card = ctx.selectedCard;
-        var fromZone = card.Zone;
-        var toZone = ctx.toZone;
-        var effect = card.Effect;
+        var effect = _card.Effect;
 
-        EffectContext context = new(ctx);
-        if (toZone.HasValue)
+        EffectContext context = new()
         {
-            player.MoveCard(card, toZone.Value.type, toZone.Value.slot);
+            activater = _curPlayer,
+            opponent = _oppPlayer,
+            srcCard = _card,
+            targetCard = null,
+            activeZone = _activeZone,
+        };
+        if (_activeZone != _card.Zone)
+        {
+            _curPlayer.MoveCard(_card, _activeZone.type, _activeZone.slot);
         }
 
-        if (card.Face == CardFace.FaceDown && card.CardType != CardType.Monster)
+        if (_card.Face == CardFace.FaceDown && _card.CardType != CardType.Monster)
         {
-            DuelAction.Flip(card);
+            DuelAction.Flip(_card);
         }
 
         effect.First.Excute(context);
 
-        if (card.CardType != CardType.Monster)
+        if (_card.CardType != CardType.Monster)
         {
-            player.MoveCard(card, ZoneType.GY);
+            _curPlayer.MoveCard(_card, ZoneType.GY);
         }
     }
 
-    public IReadOnlyList<Card> GetTargetOptions(ActionContext ctx)
+    public ZoneType GetTargetType()
     {
-        return new List<Card>();
-    }
-
-    public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)
-    {
-        return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
-    }
-
-    public ActionStep GetNextStep(ActionContext ctx)
-    {
-        if (ctx.selectedCard.Zone.type == ZoneType.Hand)
-        {
-            return ActionStep.Zone;
-        }
-        else
-        {
-            return ActionStep.Execute;
-        }
+        return ZoneType.SpellTrap; // 魔法カードだけ発動する時選びが必要
     }
 }

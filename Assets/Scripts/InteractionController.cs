@@ -166,7 +166,7 @@ public class InteractionController
             }
             else if (_curStep == ActionStep.Target)
             {
-                _targets = _action.GetTargetOptions(ctx);
+                _targets = _action.GetTargetType(ctx);
             }
         }
     }

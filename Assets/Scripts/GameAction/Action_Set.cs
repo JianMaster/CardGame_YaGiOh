@@ -3,6 +3,16 @@ using System.Collections.Generic;
 public class Action_Set : IPlayerAction
 {
     public ActionType Type => ActionType.Set;
+    public bool NeedChoose => true;
+    Player _curPlayer;
+    Card _card;
+    Zone _toZone;
+    public void Init(ActionContext ctx)
+    {
+        _curPlayer = ctx.player;
+        _card = ctx.selectedCard;
+        _toZone = ctx.toZone.Value;
+    }
 
     public bool CheckRule(Card card, Player player, GameState state)
     {
@@ -12,32 +22,17 @@ public class Action_Set : IPlayerAction
         player.GetAvailableZoneCount(card.FieldZone) > 0;
     }
 
-    public void Execute(ActionContext ctx)
+    public void Execute()
     {
-        var card = ctx.selectedCard;
-        var p = ctx.player;
-        var to = ctx.toZone.Value;
-
-        if (card.IsType(CardType.Monster))
+        if (_card.IsType(CardType.Monster))
         {
-            p.OnNormalSummon();
+            _curPlayer.OnNormalSummon();
         }
-        DuelAction.Set(card, to);
-
+        DuelAction.Set(_card, _toZone);
     }
 
-    public ActionStep GetNextStep(ActionContext ctx)
+    public ZoneType GetTargetType()
     {
-        return ActionStep.Zone;
-    }
-
-    public IReadOnlyList<Card> GetTargetOptions(ActionContext ctx)
-    {
-        throw new System.NotImplementedException();
-    }
-
-    public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)
-    {
-        return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
+        return ZoneType.Monster;
     }
 }

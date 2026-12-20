@@ -4,10 +4,10 @@ using UnityEngine;
 
 public interface IPlayerAction
 {
+    void Init(ActionContext ctx);
     ActionType Type { get; }
+    bool NeedChoose { get; }
     bool CheckRule(Card card, Player player, GameState state);
-    ActionStep GetNextStep(ActionContext ctx);
-    IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx);
-    IReadOnlyList<Card> GetTargetOptions(ActionContext ctx);
-    void Execute(ActionContext ctx);
+    ZoneType GetTargetType();
+    void Execute();
 }

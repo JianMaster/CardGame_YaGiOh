@@ -5,10 +5,21 @@ using UnityEngine;
 public class Action_NormalSummon : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.NormalSummon;
+    public bool NeedChoose => true;
+    Player _curPlayer;
+    Card _card;
+    Zone _toZone;
+
+    public void Init(ActionContext ctx)
+    {
+        _curPlayer = ctx.player;
+        _card = ctx.selectedCard;
+        _toZone = ctx.toZone.Value;
+    }
 
     public bool CheckRule(Card card, Player player, GameState state)
     {
-        if (card.IsType(CardType.Monster))
+        if (!card.IsType(CardType.Monster))
         {
             return false;
         }
@@ -20,34 +31,20 @@ public class Action_NormalSummon : IPlayerAction
 
     }
 
-    public ActionStep GetNextStep(ActionContext ctx)
+    public void Execute()
     {
-        return ActionStep.Zone;
-    }
-
-    public IReadOnlyList<Card> GetTargetOptions(ActionContext ctx)
-    {
-        return new List<Card>();
-    }
-
-    public IReadOnlyList<Zone> GetZoneOptions(ActionContext ctx)
-    {
-        return ctx.player.GetAvailableZone(ctx.selectedCard.FieldZone);
-    }
-
-    public void Execute(ActionContext ctx)
-    {
-        var card = ctx.selectedCard;
-        var player = ctx.player;
-        var toZone = ctx.toZone;
-        if (!toZone.HasValue)
+        if (_toZone == null)
         {
             Debug.LogError("No zone selected for normal summon.");
             return;
         }
-        player.OnNormalSummon();
-        DuelAction.NormalSummon(card, toZone.Value);
-        Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), player.ID, card.Name, toZone.Value.slot));
+        _curPlayer.OnNormalSummon();
+        DuelAction.NormalSummon(_card, _toZone);
+        Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), _curPlayer.ID, _card.Name, _toZone.slot));
     }
 
+    public ZoneType GetTargetType()
+    {
+        return ZoneType.Monster;
+    }
 }
