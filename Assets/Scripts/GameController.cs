@@ -18,28 +18,8 @@ public class GameController
         DuelAction.Draw(_gameState.Opponent, GameDefines.START_CARD_COUNT);
     }
 
-    public void ExcuteCommand(IPlayerAction action, ActionContext ctx)
+    public void ExecuteAction(IPlayerAction action)
     {
-        if (ctx != null && ctx.nextPhase)
-        {
-            NextPhase();
-            return;
-        }
-        if (action == null)
-        {
-            return;
-        }
-
-        action.Execute(ctx);
-    }
-
-
-    void NextPhase()
-    {
-        _gameState.NextPhase();
-        if (_gameState.CurPhase == Phase.Draw && _gameState.Turn != 1)
-        {
-            DuelAction.Draw(_gameState.TurnOwner, GameDefines.DRAW_CARD_COUNT);
-        }
+        action.Execute();
     }
 }

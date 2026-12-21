@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class Action_Attack : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.Attack;
-    public bool NeedChoose => true;
+    public bool NeedSelect => true;
     Player _attacker;
     Player _defender;
     Card _attackCard;
@@ -97,9 +98,10 @@ public class Action_Attack : IPlayerAction
         _targetCard.Monster.AfterAttack(false);
     }
 
-    public ZoneType GetTargetType()
+    public async Task SelectTarget()
     {
-        return ZoneType.Monster;
+        var targets = _defender.GetAttackTarget();
+        _targetCard = await DuelAction.SelectTarget(targets, true);
+        // DirectAttack未処理
     }
-
 }

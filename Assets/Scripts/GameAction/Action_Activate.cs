@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Threading.Tasks;
 
 public class Action_Activate : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.Activate;
-    public bool NeedChoose => _card.Zone.type == ZoneType.Hand && _card.CardType == CardType.Spell;
+    public bool NeedSelect => _card.Zone.type == ZoneType.Hand && _card.CardType == CardType.Spell;
     Player _curPlayer;
     Player _oppPlayer;
     Card _card;
@@ -81,8 +81,9 @@ public class Action_Activate : IPlayerAction
         }
     }
 
-    public ZoneType GetTargetType()
+    public async Task SelectTarget()
     {
-        return ZoneType.SpellTrap; // 魔法カードだけ発動する時選びが必要
+        var targets = _curPlayer.GetAvailableZone(ZoneType.SpellTrap);
+        _activeZone = await DuelAction.SelectTarget(targets, true);
     }
 }

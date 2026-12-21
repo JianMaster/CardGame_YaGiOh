@@ -18,6 +18,7 @@ public class Main : MonoBehaviour
         _state = new(player1_first, data1, data2);
         ActionQuery query = new();
         _interaction = new(_state, query);
+        _interaction.ExecuteAction += ExecuteAction;
         _game = new(_state);
 
         _game.GameStart();
@@ -28,15 +29,18 @@ public class Main : MonoBehaviour
     {
         _inputData.Reset();
         _inputManager.GetInput(ref _inputData);
-        if (DuelAction.SelectRequest != null)
-        {
-            _interaction.SelectTarget(_inputData, DuelAction.SelectRequest);
-            return;
-        }
 
-        (IPlayerAction action, ActionContext ctx) = _interaction.GetAction(_inputData);
-        _game.ExcuteCommand(action, ctx);
+        _interaction.RunQuery(_inputData);
+    }
 
+    void ExecuteAction(IPlayerAction action)
+    {
+        _game.ExecuteAction(action);
+    }
+
+    void OnDestroy()
+    {
+        _interaction.ExecuteAction -= ExecuteAction;
     }
 }
 

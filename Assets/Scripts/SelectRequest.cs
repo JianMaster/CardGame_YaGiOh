@@ -27,11 +27,11 @@ public class SelectRequest<T> : ISelectRequest
 
     public void Cancel()
     {
-        _tcs.SetCanceled();
+        _tcs.TrySetCanceled();
     }
 
     public void SetResult(int idx)
     {
-        _tcs.SetResult(_targets[idx]);
+        _tcs.TrySetResult(_targets[idx]);
     }
 }

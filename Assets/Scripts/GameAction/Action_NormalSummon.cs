@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class Action_NormalSummon : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.NormalSummon;
-    public bool NeedChoose => true;
+    public bool NeedSelect => true;
     Player _curPlayer;
     Card _card;
     Zone _toZone;
@@ -33,18 +34,14 @@ public class Action_NormalSummon : IPlayerAction
 
     public void Execute()
     {
-        if (_toZone == null)
-        {
-            Debug.LogError("No zone selected for normal summon.");
-            return;
-        }
         _curPlayer.OnNormalSummon();
         DuelAction.NormalSummon(_card, _toZone);
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), _curPlayer.ID, _card.Name, _toZone.slot));
     }
 
-    public ZoneType GetTargetType()
+    public async Task SelectTarget()
     {
-        return ZoneType.Monster;
+        var targets = _curPlayer.GetAvailableZone(ZoneType.Monster);
+        _toZone = await DuelAction.SelectTarget(targets, true);
     }
 }

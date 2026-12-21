@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 public class ActionContext
 {
+    public GameState state;
     public bool nextPhase = false;
     public Player player;
     public Player opponent;
@@ -12,10 +13,11 @@ public class ActionContext
     // バトルに関するcontext
     public bool isDirectAttack;
 
-    public ActionContext(Player player, Player opponent)
+    public ActionContext(GameState state)
     {
-        this.player = player;
-        this.opponent = opponent;
+        this.state = state;
+        player = state.CurOperator;
+        opponent = state.CurOpponent;
     }
 
     public void Reset()

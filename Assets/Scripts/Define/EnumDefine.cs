@@ -52,6 +52,7 @@ public enum ActionType
     Attack,
     // ChangePosition,
     Activate,
+    NextPhase,
 }
 
 public enum EffectType

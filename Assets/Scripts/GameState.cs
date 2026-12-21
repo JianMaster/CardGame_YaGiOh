@@ -65,5 +65,4 @@ public class GameState
 
         Debug.Log($"当前回合{Turn}, 当前阶段{CurPhase}");
     }
-
 }

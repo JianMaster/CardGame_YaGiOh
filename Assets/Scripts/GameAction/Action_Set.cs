@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 public class Action_Set : IPlayerAction
 {
     public ActionType Type => ActionType.Set;
-    public bool NeedChoose => true;
+    public bool NeedSelect => true;
     Player _curPlayer;
     Card _card;
     Zone _toZone;
@@ -31,8 +32,9 @@ public class Action_Set : IPlayerAction
         DuelAction.Set(_card, _toZone);
     }
 
-    public ZoneType GetTargetType()
+    public async Task SelectTarget()
     {
-        return ZoneType.Monster;
+        var targets = _curPlayer.GetAvailableZone(ZoneType.Monster);
+        _toZone = await DuelAction.SelectTarget(targets, true);
     }
 }

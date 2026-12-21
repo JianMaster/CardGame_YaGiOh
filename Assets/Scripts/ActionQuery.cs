@@ -7,16 +7,16 @@ public class ActionQuery
     public ActionQuery()
     {
         _actionMap = new() {
-            { ActionType.NormalSummon,()  => new Action_NormalSummon() },
-            { ActionType.Attack, ()=>new Action_Attack() },
-            { ActionType.Activate, ()=>new Action_Activate() },
-            { ActionType.Set, ()=>new Action_Set() },
+            { ActionType.NormalSummon,() => new Action_NormalSummon()},
+            { ActionType.Attack, () => new Action_Attack()},
+            { ActionType.Activate, () => new Action_Activate()},
+            { ActionType.Set, () => new Action_Set()},
         };
     }
 
-    public List<ActionType> GetAvailableAction(Card card, Player player, GameState state)
+    public List<IPlayerAction> GetAvailableAction(Card card, Player player, GameState state)
     {
-        List<ActionType> list = new();
+        List<IPlayerAction> list = new();
         if (player != state.CurOperator || card.Owner != player)
         { // 奪われたカードとフェルト魔法を考えない
             return list;
@@ -24,7 +24,9 @@ public class ActionQuery
         var avalSet = Enum.GetValues(typeof(ActionType));
         foreach (ActionType actionType in avalSet)
         {
-            ActionType action = _actionMap[actionType];
+            if (!_actionMap.ContainsKey(actionType)) continue;
+
+            var action = _actionMap[actionType]();
             bool rulePass = action.CheckRule(card, player, state);
             bool effectPass = true;
             if (card.HasEffect)
