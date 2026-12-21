@@ -12,7 +12,6 @@ public class Action_Set : IPlayerAction
     {
         _curPlayer = ctx.player;
         _card = ctx.selectedCard;
-        _toZone = ctx.toZone.Value;
     }
 
     public bool CheckRule(Card card, Player player, GameState state)
@@ -34,7 +33,7 @@ public class Action_Set : IPlayerAction
 
     public async Task SelectTarget()
     {
-        var targets = _curPlayer.GetAvailableZone(ZoneType.Monster);
+        var targets = _curPlayer.GetAvailableZone(_card.FieldZone);
         _toZone = await DuelAction.SelectTarget(targets, true);
     }
 }

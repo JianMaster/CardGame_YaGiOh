@@ -17,8 +17,6 @@ public class Action_Attack : IPlayerAction
         _attacker = ctx.player;
         _defender = ctx.opponent;
         _attackCard = ctx.selectedCard;
-        _targetCard = ctx.targetCard;
-        _isDirectAttack = ctx.isDirectAttack;
     }
 
 
@@ -90,18 +88,23 @@ public class Action_Attack : IPlayerAction
     void BeforeAttack()
     {
         _attackCard.Monster.BeforeAttack(true);
-        _targetCard.Monster.BeforeAttack(false);
+        _targetCard?.Monster.BeforeAttack(false); // 直接攻击时没有目标卡
     }
     void AfterAttack()
     {
         _attackCard.Monster.AfterAttack(true);
-        _targetCard.Monster.AfterAttack(false);
+        _targetCard?.Monster.AfterAttack(false);
     }
 
     public async Task SelectTarget()
     {
         var targets = _defender.GetAttackTarget();
+        if (targets.Count == 0)
+        {
+            // 对方场上没有怪兽：直接攻击，不需要选择
+            _isDirectAttack = true;
+            return;
+        }
         _targetCard = await DuelAction.SelectTarget(targets, true);
-        // DirectAttack未処理
     }
 }

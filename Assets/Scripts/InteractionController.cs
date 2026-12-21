@@ -62,6 +62,7 @@ public class InteractionController
         var player = _state.CurOperator;
         if (TryGetSelectZone(inputData, ref _curZone))
         {
+            _selectCardId = DEFAULT_ID;
             Debug.Log($"当前选择区域: {_curZone}");
         }
         if (TryGetSelect(inputData, ref _selectCardId, player.GetZone(_curZone).Count))
@@ -74,7 +75,8 @@ public class InteractionController
         if (inputData[InputType.Confirm])
         {
             var list = player.GetZone(_curZone);
-            if (_selectCardId == DEFAULT_ID || list[_selectCardId] == null)
+            // 手牌数量会变化，旧下标可能已经越界
+            if (_selectCardId == DEFAULT_ID || _selectCardId >= list.Count || list[_selectCardId] == null)
             {
                 Debug.Log("当前无可操作卡");
                 return;
@@ -103,6 +105,7 @@ public class InteractionController
                     await action.SelectTarget();
                 }
                 ExecuteAction.Invoke(action);
+                ResetState();
             }
             catch (OperationCanceledException)
             {

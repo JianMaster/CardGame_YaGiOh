@@ -33,15 +33,20 @@ public static class DuelAction
             }
 
             Debug.Log(TextData.Instance.GetFormatText(Text_ID.DrawInfo, deck[^1].ShowInfo()));
-            player.MoveCard(deck[^1], ZoneType.Hand);
+            MoveCard(player, deck[^1], ZoneType.Hand);
         }
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.Draw), player.ID, count, hand.Count));
+    }
+
+    public static void MoveCard(Player player, Card card, ZoneType to, int toSlot = -1)
+    {
+        player.MoveCard(card, to, toSlot);
     }
 
     public static void Destroy(Card card)
     {
         var player = card.Owner;
-        player.MoveCard(card, ZoneType.GY);
+        MoveCard(player, card, ZoneType.GY);
 
         Debug.Log(TextData.Instance.GetFormatText(Text_ID.Destroy, player.ID, card.Name));
     }
@@ -68,7 +73,7 @@ public static class DuelAction
     public static void Set(Card card, Zone to)
     {
         Player player = card.Owner;
-        player.MoveCard(card, to.type, to.slot);
+        MoveCard(player, card, to.type, to.slot);
         card.ChangeFace(CardFace.FaceDown);
         card.ChangePosition(MonterPosition.Defense);
     }
@@ -87,7 +92,7 @@ public static class DuelAction
     public static void NormalSummon(Card card, Zone to)
     {
         var player = card.Owner;
-        player.MoveCard(card, to.type, to.slot);
+        MoveCard(player, card, to.type, to.slot);
         card.ChangeFace(CardFace.FaceUp);
         card.ChangePosition(MonterPosition.Attack);
     }

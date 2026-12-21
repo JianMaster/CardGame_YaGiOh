@@ -16,7 +16,7 @@ public class Action_Activate : IPlayerAction
         _curPlayer = ctx.player;
         _oppPlayer = ctx.opponent;
         _card = ctx.selectedCard;
-        _activeZone = ctx.toZone ?? _card.Zone;
+        _activeZone = _card.Zone;
     }
 
     public bool CheckRule(Card card, Player player, GameState state)
@@ -65,7 +65,7 @@ public class Action_Activate : IPlayerAction
         };
         if (_activeZone != _card.Zone)
         {
-            _curPlayer.MoveCard(_card, _activeZone.type, _activeZone.slot);
+            DuelAction.MoveCard(_curPlayer, _card, _activeZone.type, _activeZone.slot);
         }
 
         if (_card.Face == CardFace.FaceDown && _card.CardType != CardType.Monster)
@@ -77,7 +77,7 @@ public class Action_Activate : IPlayerAction
 
         if (_card.CardType != CardType.Monster)
         {
-            _curPlayer.MoveCard(_card, ZoneType.GY);
+            DuelAction.MoveCard(_curPlayer, _card, ZoneType.GY);
         }
     }
 

@@ -64,7 +64,7 @@ public class Player
             fromZone.RemoveAt(fromId);
         }
 
-        if (toField)
+        if (toField && toSlot != -1)
         {
             toZone[toSlot] = card;
         }
