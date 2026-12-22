@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6611b5af3d789534b8448dab6232f799, type: 3}
+  m_Name: 005
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  id: 005
+  cardName: "\u62BD\u724C"
+  cardType: 1
+  atk: 0
+  def: 0
+  level: 0
+  attribute: 0
+  type: 0

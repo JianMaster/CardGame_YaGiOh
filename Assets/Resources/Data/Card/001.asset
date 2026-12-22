@@ -13,10 +13,8 @@ MonoBehaviour:
   m_Name: 001
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   id: 001
-  cardName: "\u9752\u773C\u767D\u9F99"
+  cardName: "\u9F99"
   cardType: 0
-  effectType: 0
-  effectValue: 0
   atk: 3000
   def: 2500
   level: 8
