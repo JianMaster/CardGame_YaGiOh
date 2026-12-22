@@ -31,11 +31,12 @@ public class Action_NormalSummon : IPlayerAction
 
     }
 
-    public void Execute()
+    public Task Execute()
     {
         _curPlayer.OnNormalSummon();
         DuelAction.NormalSummon(_card, _toZone);
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.NormalSummon), _curPlayer.ID, _card.Name, _toZone.slot));
+        return Task.CompletedTask;
     }
 
     public async Task SelectTarget()

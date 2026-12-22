@@ -124,6 +124,24 @@ public class Player
         return _zone[zoneType];
     }
 
+    public IReadOnlyList<Card> GetCards(params ZoneType[] zoneTypes)
+    {
+        List<Card> cards = new();
+        foreach (var zoneType in zoneTypes)
+        {
+            var list = GetZone(zoneType);
+            foreach (var card in cards)
+            {
+                if (card != null)
+                {
+                    cards.Add(card);
+                }
+            }
+        }
+
+        return cards;
+    }
+
     public int GetAvailableZoneCount(ZoneType zoneType)
     {
         if (_zoneSlotDic.TryGetValue(zoneType, out int count))

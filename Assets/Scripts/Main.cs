@@ -18,8 +18,8 @@ public class Main : MonoBehaviour
         _state = new(player1_first, data1, data2);
         ActionQuery query = new();
         _interaction = new(_state, query);
-        _interaction.ExecuteAction += ExecuteAction;
         _game = new(_state);
+        _interaction.PushAction += _game.PushAction;
 
         _game.GameStart();
     }
@@ -31,16 +31,13 @@ public class Main : MonoBehaviour
         _inputManager.GetInput(ref _inputData);
 
         _interaction.RunQuery(_inputData);
+        _game.Update();
     }
 
-    void ExecuteAction(IPlayerAction action)
-    {
-        _game.ExecuteAction(action);
-    }
 
     void OnDestroy()
     {
-        _interaction.ExecuteAction -= ExecuteAction;
+        _interaction.PushAction -= _game.PushAction;
     }
 }
 

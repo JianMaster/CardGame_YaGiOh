@@ -43,12 +43,15 @@ public static class DuelAction
         player.MoveCard(card, to, toSlot);
     }
 
-    public static void Destroy(Card card)
+    public static void Destroy(params Card[] cards)
     {
-        var player = card.Owner;
-        MoveCard(player, card, ZoneType.GY);
+        foreach (var card in cards)
+        {
+            var player = card.Owner;
+            MoveCard(player, card, ZoneType.GY);
 
-        Debug.Log(TextData.Instance.GetFormatText(Text_ID.Destroy, player.ID, card.Name));
+            Debug.Log(TextData.Instance.GetFormatText(Text_ID.Destroy, player.ID, card.Name));
+        }
     }
 
     public static void Damage(Player p1, Player p2, int v, DamageType type, Card c1, Card c2 = null)

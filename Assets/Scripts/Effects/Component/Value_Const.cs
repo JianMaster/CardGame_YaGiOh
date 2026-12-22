@@ -9,4 +9,9 @@ public class Value_Const : IValue
     {
         return _value;
     }
+
+    public int GetCheckValue(GameState state)
+    {
+        return _value;
+    }
 }

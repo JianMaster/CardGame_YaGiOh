@@ -51,18 +51,22 @@ public class Action_Activate : IPlayerAction
         return false;
     }
 
-    public void Execute()
+    EffectContext _ctx;
+    public async Task Activate()
     {
         var effect = _card.Effect;
-
-        EffectContext context = new()
+        _ctx = new()
         {
             activater = _curPlayer,
             opponent = _oppPlayer,
             srcCard = _card,
-            targetCard = null,
+            targetCards = null,
             activeZone = _activeZone,
         };
+        if (effect.First.HasCost)
+        {
+            await effect.First.Cost.PayCost(_ctx);
+        }
         if (_activeZone != _card.Zone)
         {
             DuelAction.MoveCard(_curPlayer, _card, _activeZone.type, _activeZone.slot);
@@ -73,7 +77,26 @@ public class Action_Activate : IPlayerAction
             DuelAction.Flip(_card);
         }
 
-        effect.First.Excute(context);
+        if (effect.First.IsTarget)
+        {
+            try
+            {
+                _ctx.targetCards = await effect.First.CardSelector.Select(_ctx);
+            }
+            catch (OperationCanceledException)
+            {
+                // 失去对象，效果不处理
+            }
+        }
+    }
+
+    public async Task Execute()
+    {
+        var effect = _card.Effect;
+        if (_ctx.targetCards != null && _ctx.targetCards.Count != 0)
+        {
+            effect.First.Excute(_ctx);
+        }
 
         if (_card.CardType != CardType.Monster)
         {

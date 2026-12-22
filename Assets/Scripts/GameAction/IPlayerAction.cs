@@ -7,5 +7,5 @@ public interface IPlayerAction
     bool NeedSelect { get; }
     bool CheckRule(Card card, Player player, GameState state);
     Task SelectTarget();
-    void Execute();
+    Task Execute();
 }

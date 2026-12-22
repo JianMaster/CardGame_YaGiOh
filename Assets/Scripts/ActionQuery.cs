@@ -31,7 +31,7 @@ public class ActionQuery
             bool effectPass = true;
             if (card.HasEffect)
             {
-                effectPass = card.Effect.CheckRule(actionType, state);
+                effectPass = card.Effect.CheckRule(state);
             }
             if (rulePass && effectPass)
             {

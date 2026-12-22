@@ -8,7 +8,7 @@ public class InteractionController
     GameState _state;
     ActionQuery _actionQuery;
 
-    public event Action<IPlayerAction> ExecuteAction;
+    public event Action<IPlayerAction> PushAction;
 
     public InteractionController(GameState state, ActionQuery query)
     {
@@ -55,7 +55,7 @@ public class InteractionController
         if (inputData[InputType.NextPhase])
         {
             ResetState();
-            ExecuteAction.Invoke(new Action_NextPhase(_state));
+            PushAction.Invoke(new Action_NextPhase(_state));
             return;
         }
 
@@ -104,7 +104,7 @@ public class InteractionController
                 {
                     await action.SelectTarget();
                 }
-                ExecuteAction.Invoke(action);
+                PushAction.Invoke(action);
                 ResetState();
             }
             catch (OperationCanceledException)
@@ -122,6 +122,11 @@ public class InteractionController
     int _answerId = DEFAULT_ID;
     public void SelectTarget(InputData input, ISelectRequest req)
     {
+        if (req.Count == 0)
+        {
+            req.Cancel();
+            _answerId = DEFAULT_ID;
+        }
         if (TryGetSelect(input, ref _answerId, req.Count))
             Debug.Log(_answerId);
 
