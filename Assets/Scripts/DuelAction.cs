@@ -6,7 +6,7 @@ using UnityEngine;
 public static class DuelAction
 {
     public static ISelectRequest SelectRequest { get; private set; }
-    async public static Task<T> SelectTarget<T>(IReadOnlyList<T> targets, bool canCancel)
+    async public static Task<T> Select<T>(IReadOnlyList<T> targets, bool canCancel)
     {
         try
         {

@@ -22,18 +22,19 @@ public class Action_Set : IPlayerAction
         player.GetAvailableZoneCount(card.FieldZone) > 0;
     }
 
-    public void Execute()
+    public Task Execute()
     {
         if (_card.IsType(CardType.Monster))
         {
             _curPlayer.OnNormalSummon();
         }
         DuelAction.Set(_card, _toZone);
+        return Task.CompletedTask;
     }
 
     public async Task SelectTarget()
     {
         var targets = _curPlayer.GetAvailableZone(_card.FieldZone);
-        _toZone = await DuelAction.SelectTarget(targets, true);
+        _toZone = await DuelAction.Select(targets, true);
     }
 }

@@ -9,11 +9,12 @@ public class ConditionAction_Count : IConditionAction
         _selector = selector;
         _types = types;
     }
-    public bool Check(GameState state)
+    public bool Check(GameState state, Card src)
     {
         var value = _value.GetCheckValue(state);
         var player = _selector.CheckSelect(state);
 
-        return value >= player.GetCards(_types).Count;
+        // 发动卡自身不计入（从手牌发动时它还在手牌里）
+        return player.GetCardsWithout(src, _types).Count >= value;
     }
 }

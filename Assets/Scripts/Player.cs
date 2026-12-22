@@ -123,22 +123,27 @@ public class Player
     {
         return _zone[zoneType];
     }
-
-    public IReadOnlyList<Card> GetCards(params ZoneType[] zoneTypes)
+    public IReadOnlyList<Card> GetCardsWithout(Card excludedCard, params ZoneType[] zoneTypes)
     {
         List<Card> cards = new();
         foreach (var zoneType in zoneTypes)
         {
             var list = GetZone(zoneType);
-            foreach (var card in cards)
+            foreach (var card in list)
             {
-                if (card != null)
+                if (card != null && card != excludedCard)
                 {
                     cards.Add(card);
                 }
             }
         }
 
+        return cards;
+    }
+
+    public IReadOnlyList<Card> GetCards(params ZoneType[] zoneTypes)
+    {
+        var cards = GetCardsWithout(null, zoneTypes);
         return cards;
     }
 

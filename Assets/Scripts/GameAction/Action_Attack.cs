@@ -34,7 +34,7 @@ public class Action_Attack : IPlayerAction
         monster.AttackCount < GameDefines.TURN_ATTACK_COUNT;
     }
 
-    public void Execute()
+    public Task Execute()
     {
         BeforeAttack();
         if (_isDirectAttack)
@@ -83,6 +83,7 @@ public class Action_Attack : IPlayerAction
         }
 
         AfterAttack();
+        return Task.CompletedTask;
     }
 
     void BeforeAttack()
@@ -105,6 +106,6 @@ public class Action_Attack : IPlayerAction
             _isDirectAttack = true;
             return;
         }
-        _targetCard = await DuelAction.SelectTarget(targets, true);
+        _targetCard = await DuelAction.Select(targets, true);
     }
 }

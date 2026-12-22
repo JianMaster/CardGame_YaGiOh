@@ -29,9 +29,9 @@ public class ActionQuery
             var action = _actionMap[actionType]();
             bool rulePass = action.CheckRule(card, player, state);
             bool effectPass = true;
-            if (card.HasEffect)
+            if (card.HasEffect && actionType == ActionType.Activate)
             {
-                effectPass = card.Effect.CheckRule(state);
+                effectPass = card.Effect.CheckRule(state, card);
             }
             if (rulePass && effectPass)
             {

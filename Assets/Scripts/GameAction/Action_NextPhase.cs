@@ -15,13 +15,14 @@ public class Action_NextPhase : IPlayerAction
         return false;
     }
 
-    public void Execute()
+    public Task Execute()
     {
         _state.NextPhase();
         if (_state.CurPhase == Phase.Draw && _state.Turn != 1)
         {
             DuelAction.Draw(_state.TurnOwner, GameDefines.DRAW_CARD_COUNT);
         }
+        return Task.CompletedTask;
     }
 
     public void Init(ActionContext ctx)

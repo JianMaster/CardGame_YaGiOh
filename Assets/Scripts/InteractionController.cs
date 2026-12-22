@@ -82,13 +82,13 @@ public class InteractionController
                 return;
             }
             var card = list[_selectCardId]; // 当前选择的卡牌
-            SelectCard(card);
+            SelectAction(card);
         }
 
         return;
     }
 
-    async void SelectCard(Card card)
+    async void SelectAction(Card card)
     {
         var actions = _actionQuery.GetAvailableAction(card, card.Owner, _state);
         if (actions.Count != 0)
@@ -98,7 +98,7 @@ public class InteractionController
             {
                 ActionContext ctx = new(_state);
                 ctx.selectedCard = card;
-                var action = await DuelAction.SelectTarget(actions, true);
+                var action = await DuelAction.Select(actions, true);
                 action.Init(ctx);
                 if (action.NeedSelect)
                 {
@@ -126,6 +126,7 @@ public class InteractionController
         {
             req.Cancel();
             _answerId = DEFAULT_ID;
+            return;
         }
         if (TryGetSelect(input, ref _answerId, req.Count))
             Debug.Log(_answerId);

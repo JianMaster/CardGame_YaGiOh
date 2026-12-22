@@ -42,6 +42,6 @@ public class Action_NormalSummon : IPlayerAction
     public async Task SelectTarget()
     {
         var targets = _curPlayer.GetAvailableZone(_card.FieldZone);
-        _toZone = await DuelAction.SelectTarget(targets, true);
+        _toZone = await DuelAction.Select(targets, true);
     }
 }

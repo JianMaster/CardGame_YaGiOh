@@ -16,8 +16,8 @@ public class CostAction_Card : ICostAction
     public async Task PayCost(EffectContext ctx)
     {
         var player = _selector.Select(ctx);
-        var cards = player.GetCards(_from);
-        var targetCard = await DuelAction.SelectTarget(cards, false); // 今は一枚しか選べない
+        var cards = player.GetCardsWithout(ctx.srcCard, _from);
+        var targetCard = await DuelAction.Select(cards, false); // 今は一枚しか選べない
         DuelAction.MoveCard(player, targetCard, _to);
     }
 }

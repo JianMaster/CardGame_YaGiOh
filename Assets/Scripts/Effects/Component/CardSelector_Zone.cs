@@ -16,7 +16,7 @@ public class CardSelector_Zone : ICardSelector
     {
         var player = _playerSelector.Select(ctx);
         var cards = player.GetCards(_zoneTypes);
-        var targetCard = await DuelAction.SelectTarget(cards, false);
+        var targetCard = await DuelAction.Select(cards, false);
 
         var list = new List<Card>();
         list.Add(targetCard);

@@ -90,10 +90,12 @@ public class Action_Activate : IPlayerAction
         }
     }
 
-    public async Task Execute()
+    public Task Execute()
     {
         var effect = _card.Effect;
-        if (_ctx.targetCards != null && _ctx.targetCards.Count != 0)
+        // 不取对象的效果直接处理；取对象的效果在失去对象时不处理
+        bool hasTarget = _ctx.targetCards != null && _ctx.targetCards.Count != 0;
+        if (!effect.First.IsTarget || hasTarget)
         {
             effect.First.Excute(_ctx);
         }
@@ -102,11 +104,12 @@ public class Action_Activate : IPlayerAction
         {
             DuelAction.MoveCard(_curPlayer, _card, ZoneType.GY);
         }
+        return Task.CompletedTask;
     }
 
     public async Task SelectTarget()
     {
         var targets = _curPlayer.GetAvailableZone(ZoneType.SpellTrap);
-        _activeZone = await DuelAction.SelectTarget(targets, true);
+        _activeZone = await DuelAction.Select(targets, true);
     }
 }
