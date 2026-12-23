@@ -1,14 +1,25 @@
 using System;
+
+public enum EventDefine
+{
+    Damage,
+    ChangeOperator,
+}
 public static class EventSystem
 {
-    public static event Action ChangeOperator;
+    public static event Action<ChangeOperatorEvent> ChangeOperator;
     public static event Action NextTurn;
     public static event Action<DamageEvent> OnDamageEvent;
-    public static void Trigger(IGameEvent e)
+    public static void Trigger(EventDefine e, object info)
     {
-        if (e is DamageEvent eventInfo)
+        switch (e)
         {
-            OnDamageEvent?.Invoke(eventInfo);
+            case EventDefine.Damage:
+                OnDamageEvent?.Invoke((DamageEvent)info);
+                break;
+            case EventDefine.ChangeOperator:
+                ChangeOperator?.Invoke((ChangeOperatorEvent)info);
+                break;
         }
     }
 }
