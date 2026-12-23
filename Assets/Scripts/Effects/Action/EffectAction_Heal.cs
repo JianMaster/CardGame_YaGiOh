@@ -12,6 +12,6 @@ public class EffectAction_Heal : IEffectAction
 
     public override void Excute(EffectContext ctx)
     {
-        DuelAction.Heal(ctx.activater, _selector.Select(ctx), _value.GetValue(ctx), ctx.srcCard);
+        DuelAction.Heal(ctx.activator, _selector.Select(ctx), _value.GetValue(ctx), ctx.srcCard);
     }
 }

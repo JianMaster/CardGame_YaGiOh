@@ -2,7 +2,7 @@ public class PlayerSelector_Self : IPlayerSelector
 {
     public Player Select(EffectContext ctx)
     {
-        return ctx.activater;
+        return ctx.activator;
     }
 
     public Player CheckSelect(GameState state)

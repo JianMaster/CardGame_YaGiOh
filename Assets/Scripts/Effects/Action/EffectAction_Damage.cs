@@ -11,6 +11,6 @@ public class EffectAction_Damage : IEffectAction
 
     public override void Excute(EffectContext ctx)
     {
-        DuelAction.Damage(ctx.activater, _selector.Select(ctx), _value.GetValue(ctx), DamageType.Effect, ctx.srcCard);
+        DuelAction.Damage(ctx.activator, _selector.Select(ctx), _value.GetValue(ctx), DamageType.Effect, ctx.srcCard);
     }
 }
