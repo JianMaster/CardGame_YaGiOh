@@ -6,14 +6,12 @@ public class InteractionController
 {
     const int DEFAULT_ID = -1;
     GameState _state;
-    ActionQuery _actionQuery;
 
     public event Action<IPlayerAction> PushAction;
 
-    public InteractionController(GameState state, ActionQuery query)
+    public InteractionController(GameState state)
     {
         _state = state;
-        _actionQuery = query;
     }
 
     bool TryGetSelect(InputData inputData, ref int selectId, int count)
@@ -90,7 +88,7 @@ public class InteractionController
 
     async void SelectAction(Card card)
     {
-        var actions = _actionQuery.GetAvailableAction(card, card.Owner, _state);
+        var actions = ActionQuery.GetAvailableAction(card, card.Owner, _state);
         if (actions.Count != 0)
         {
             Debug.Log($"进入指令选择，当前可用指令: {string.Join(" ", actions)}");

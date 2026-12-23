@@ -7,12 +7,12 @@ public class Effect
 
     // 当前只设计一个效果
     public IEffectAction First => Actions.Count > 0 ? Actions[0] : null;
-    public bool CheckRule(GameState state, Card src)
+    public bool CheckCanActivate(GameState state, Card src)
     {
         bool pass = true;
         foreach (var action in Actions)
         {
-            if (action.Conditions == null)
+            if (action.Conditions == null || action.IsActivated)
             {
                 continue;
             }

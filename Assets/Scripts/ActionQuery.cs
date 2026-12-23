@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
 
-public class ActionQuery
+public static class ActionQuery
 {
-    Dictionary<ActionType, Func<IPlayerAction>> _actionMap;
-    public ActionQuery()
-    {
-        _actionMap = new() {
-            { ActionType.NormalSummon,() => new Action_NormalSummon()},
-            { ActionType.Attack, () => new Action_Attack()},
-            { ActionType.Activate, () => new Action_Activate()},
-            { ActionType.Set, () => new Action_Set()},
-        };
-    }
+    static readonly Dictionary<ActionType, Func<IPlayerAction>> _actionMap = new() {
+        { ActionType.NormalSummon,() => new Action_NormalSummon()},
+        { ActionType.Attack, () => new Action_Attack()},
+        { ActionType.Activate, () => new Action_Activate()},
+        { ActionType.Set, () => new Action_Set()},
+    };
 
-    public List<IPlayerAction> GetAvailableAction(Card card, Player player, GameState state)
+    public static List<IPlayerAction> GetAvailableAction(Card card, Player player, GameState state)
     {
         List<IPlayerAction> list = new();
+        if (!state.CanInteract || !DuelAction.IsAsking)
+        {
+            return list;
+        }
         if (player != state.CurOperator || card.Owner != player)
         { // 奪われたカードとフェルト魔法を考えない
             return list;
@@ -31,7 +31,7 @@ public class ActionQuery
             bool effectPass = true;
             if (card.HasEffect && actionType == ActionType.Activate)
             {
-                effectPass = card.Effect.CheckRule(state, card);
+                effectPass = card.Effect.CheckCanActivate(state, card);
             }
             if (rulePass && effectPass)
             {
