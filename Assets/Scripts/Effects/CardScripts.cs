@@ -40,13 +40,11 @@ public static class CardScripts
                     new EffectAction_Destroy(
                         cardSelector:new CardSelector_Zone(new PlayerSelector_Opponent(), new Value_Const(1),ZoneType.Monster,ZoneType.SpellTrap),
                         isTarget:true,
-                        hasCondition:true,
                         conditions:new[]
                         {
                             new ConditionAction_Count(new PlayerSelector_Self(), new Value_Const(1),ZoneType.Hand),
                             new ConditionAction_Count(new PlayerSelector_Opponent(), new Value_Const(1),ZoneType.Monster,ZoneType.SpellTrap),
                         },
-                        hasCost:true,
                         cost:new CostAction_Card(ZoneType.Hand, ZoneType.GY, new PlayerSelector_Self(), new Value_Const(1))),
                 }
             },

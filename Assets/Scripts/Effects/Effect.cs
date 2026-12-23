@@ -12,7 +12,7 @@ public class Effect
         bool pass = true;
         foreach (var action in Actions)
         {
-            if (!action.HasCondition)
+            if (action.Conditions == null)
             {
                 continue;
             }

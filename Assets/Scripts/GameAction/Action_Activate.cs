@@ -63,7 +63,7 @@ public class Action_Activate : IPlayerAction
             targetCards = null,
             activeZone = _activeZone,
         };
-        if (effect.First.HasCost)
+        if (effect.First.Cost != null)
         {
             await effect.First.Cost.PayCost(_ctx);
         }
