@@ -8,10 +8,10 @@ public class Action_Set : IPlayerAction
     Player _curPlayer;
     Card _card;
     Zone _toZone;
-    public void Init(ActionContext ctx)
+    public Action_Set(GameState gameState, Card card)
     {
-        _curPlayer = ctx.player;
-        _card = ctx.selectedCard;
+        _curPlayer = gameState.CurOperator;
+        _card = card;
     }
 
     public bool CheckRule(Card card, Player player, GameState state)

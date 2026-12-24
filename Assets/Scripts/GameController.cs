@@ -25,7 +25,7 @@ public class GameController
     {
         if (_actionsStack.TryPop(out var action))
         {
-            ExecuteAction(action);
+            AsyncExecute(action);
         }
     }
 
@@ -34,12 +34,37 @@ public class GameController
         _actionsStack.Push(action);
     }
 
-    public async void ExecuteAction(IPlayerAction action)
+    async void AsyncExecute(IPlayerAction action)
+    {
+        try
+        {
+            _gameState.CanQueryAction = false;
+            await ExecuteAction(action);
+        }
+        finally
+        {
+            _gameState.UpdateOperator(_gameState.TurnOwner);
+            _gameState.CanQueryAction = true;
+        }
+    }
+
+    async Task ExecuteAction(IPlayerAction action)
     {
         if (action is Action_Activate action_Activate)
         {
             await action_Activate.Activate();
+            var speed = action_Activate.ActivateEffect.SpellSpeed;
+            var activator = action_Activate.Activator;
+            var oppPlayer = action_Activate.OppPlayer;
+            var chainAction = await DuelAction.TryAskChain(speed, oppPlayer, activator, _gameState);
+            if (chainAction != null)
+                await ExecuteAction(chainAction);
+            // chainAction = await DuelAction.AskChain(action_Activate);
+            // if (chainAction != null)
+            //     await ExecuteAction(chainAction);
+
         }
+
         await action.Execute();
     }
 }

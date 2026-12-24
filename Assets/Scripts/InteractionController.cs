@@ -89,15 +89,12 @@ public class InteractionController
     async void SelectAction(Card card)
     {
         var actions = ActionQuery.GetAvailableAction(card, card.Owner, _state);
-        if (actions.Count != 0)
+        if (actions != null && actions.Count != 0)
         {
             Debug.Log($"进入指令选择，当前可用指令: {string.Join(" ", actions)}");
             try
             {
-                ActionContext ctx = new(_state);
-                ctx.selectedCard = card;
                 var action = await DuelAction.Select(actions, true);
-                action.Init(ctx);
                 if (action.NeedSelect)
                 {
                     await action.SelectTarget();

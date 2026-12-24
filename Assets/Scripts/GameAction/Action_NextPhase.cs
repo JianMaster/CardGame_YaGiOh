@@ -25,11 +25,6 @@ public class Action_NextPhase : IPlayerAction
         return Task.CompletedTask;
     }
 
-    public void Init(ActionContext ctx)
-    {
-        _state = ctx.state;
-    }
-
     public async Task SelectTarget()
     {
         await Task.CompletedTask;

@@ -16,8 +16,7 @@ public class Main : MonoBehaviour
     void Start()
     {
         _state = new(player1_first, data1, data2);
-        ActionQuery query = new();
-        _interaction = new(_state, query);
+        _interaction = new(_state);
         _game = new(_state);
         _interaction.PushAction += _game.PushAction;
 

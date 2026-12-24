@@ -3,41 +3,70 @@ using System.Collections.Generic;
 
 public static class ActionQuery
 {
-    static readonly Dictionary<ActionType, Func<IPlayerAction>> _actionMap = new() {
-        { ActionType.NormalSummon,() => new Action_NormalSummon()},
-        { ActionType.Attack, () => new Action_Attack()},
-        { ActionType.Activate, () => new Action_Activate()},
-        { ActionType.Set, () => new Action_Set()},
-    };
-
     public static List<IPlayerAction> GetAvailableAction(Card card, Player player, GameState state)
     {
-        List<IPlayerAction> list = new();
-        if (!state.CanInteract || !DuelAction.IsAsking)
-        {
-            return list;
-        }
+        if (!state.CanQueryAction)
+            return null;
+        // 奪われたカードとフェルト魔法を考えない
         if (player != state.CurOperator || card.Owner != player)
-        { // 奪われたカードとフェルト魔法を考えない
-            return list;
-        }
-        var avalSet = Enum.GetValues(typeof(ActionType));
+            return null;
+
+        var list = new List<IPlayerAction>();
+        var avalSet = GetAction(card.CardType);
         foreach (ActionType actionType in avalSet)
         {
-            if (!_actionMap.ContainsKey(actionType)) continue;
-
-            var action = _actionMap[actionType]();
-            bool rulePass = action.CheckRule(card, player, state);
-            bool effectPass = true;
-            if (card.HasEffect && actionType == ActionType.Activate)
-            {
-                effectPass = card.Effect.CheckCanActivate(state, card);
-            }
-            if (rulePass && effectPass)
+            if (TryGetAction(actionType, out var action, card, player, state))
             {
                 list.Add(action);
             }
         }
         return list;
     }
+
+    public static bool TryGetAction(ActionType actionType, out IPlayerAction outAction, Card card, Player player, GameState state)
+    {
+        var action = _actionMap[actionType](state, card);
+        bool rulePass = action.CheckRule(card, player, state);
+        bool effectPass = true;
+        
+        if (card.HasEffect && actionType == ActionType.Activate)
+        {
+            effectPass = card.Effect.CheckCanActivate(state, card);
+        }
+
+        bool pass = rulePass && effectPass;
+        outAction = pass ? action : null;
+
+        return pass;
+    }
+
+    static readonly Dictionary<ActionType, Func<GameState, Card, IPlayerAction>> _actionMap = new() {
+        { ActionType.NormalSummon, (state, card) => new Action_NormalSummon(state, card)},
+        { ActionType.Attack, (state, card) => new Action_Attack(state, card)},
+        { ActionType.Activate, (state, card) => new Action_Activate(state, card)},
+        { ActionType.Set, (state, card) => new Action_Set(state, card)},
+    };
+
+    static List<ActionType> GetAction(CardType cardType)
+    {
+        return cardType switch
+        {
+            CardType.Monster => _defaultMonsterAction,
+            CardType.Spell => _defaultSpellTrapAction,
+            CardType.Trap => _defaultSpellTrapAction,
+            _ => new(),
+        };
+    }
+
+    static readonly List<ActionType> _defaultMonsterAction = new() {
+        ActionType.NormalSummon,
+        ActionType.Activate,
+        ActionType.Attack,
+        ActionType.Set,
+    };
+    static readonly List<ActionType> _defaultSpellTrapAction = new() {
+        ActionType.Activate,
+        ActionType.Set,
+    };
+
 }

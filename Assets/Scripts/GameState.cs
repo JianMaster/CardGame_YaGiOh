@@ -7,6 +7,7 @@ public class GameState
     Player _player2;
     bool _first; // true为player1先手，false为后手
 
+    public bool CanQueryAction { get; set; } = true;
     public Phase CurPhase { get; private set; }
     public int Turn { get; private set; } = 1;
     public Player TurnOwner => (Turn + (_first ? 0 : 1)) % 2 == 1 ? _player1 : _player2;

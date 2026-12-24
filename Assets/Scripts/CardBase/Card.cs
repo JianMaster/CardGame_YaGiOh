@@ -73,6 +73,7 @@ public class Card
     {
         IsSetTurn = false;
         _monster?.TurnStart();
+        _effect?.TurnStart();
     }
     public string ShowInfo()
     {

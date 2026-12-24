@@ -20,6 +20,56 @@ public static class DuelAction
             SelectRequest = null;
         }
     }
+    async public static Task<Action_Activate> TryAskChain(int spellSpeed, Player chainPlayer, Player activator, GameState gameState)
+    {
+        gameState.UpdateOperator(chainPlayer);
+        Action_Activate action = null;
+        List<IPlayerAction> actions = new();
+        var allCards = chainPlayer.GetCards(ZoneType.Hand, ZoneType.Monster, ZoneType.SpellTrap, ZoneType.GY);
+        foreach (var card in allCards)
+        {
+            // 至少速度2才能连锁
+            if (!card.HasEffect || card.Effect.SpellSpeed < Math.Max(2, spellSpeed)) continue;
+
+            if (ActionQuery.TryGetAction(ActionType.Activate, out var outAction, card, chainPlayer, gameState))
+            {
+                actions.Add(outAction);
+            }
+        }
+        if (actions.Count == 0)
+        {
+            gameState.UpdateOperator(activator);
+            return null;
+        }
+        try
+        {
+            do
+            {
+                action = (Action_Activate)await DuelAction.Select(actions, true);
+                try
+                {
+                    if (action.NeedSelect)
+                    {
+                        await action.SelectTarget();
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    action = null;
+                }
+            } while (action == null);
+
+            return action;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        finally
+        {
+            gameState.UpdateOperator(activator);
+        }
+    }
     public static void Draw(Player player, int count)
     {
         var deck = player.GetZone(ZoneType.Deck);
@@ -65,7 +115,7 @@ public static class DuelAction
             sourceCard = c1,
             damage = v
         };
-        EventSystem.Trigger(info);
+        EventSystem.Trigger(EventDefine.Damage, info);
     }
 
     public static void Heal(Player p1, Player p2, int v, Card c1)

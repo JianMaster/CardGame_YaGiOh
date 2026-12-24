@@ -12,11 +12,11 @@ public class Action_Attack : IPlayerAction
     Card _attackCard;
     Card _targetCard;
     bool _isDirectAttack;
-    public void Init(ActionContext ctx)
+    public Action_Attack(GameState gameState, Card attackCard)
     {
-        _attacker = ctx.player;
-        _defender = ctx.opponent;
-        _attackCard = ctx.selectedCard;
+        _attacker = gameState.CurOperator;
+        _defender = gameState.CurOpponent;
+        _attackCard = attackCard;
     }
 
 
@@ -29,7 +29,7 @@ public class Action_Attack : IPlayerAction
         Card_Monster monster = card.Monster;
 
         return state.CurPhase == Phase.Battle &&
-        card.Zone.type == ZoneType.Monster &&
+        card.OnField &&
         monster.Position == MonterPosition.Attack &&
         monster.AttackCount < GameDefines.TURN_ATTACK_COUNT;
     }

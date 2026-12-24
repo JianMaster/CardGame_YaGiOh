@@ -5,21 +5,23 @@ using System.Threading.Tasks;
 public class Action_Activate : IPlayerAction
 {
     public ActionType Type { get; } = ActionType.Activate;
-    public bool NeedSelect => _card.Zone.type == ZoneType.Hand && _card.CardType == CardType.Spell;
-    Player _curPlayer;
-    Player _oppPlayer;
-    Card _card;
+    public bool NeedSelect => _activeCard.Zone.type == ZoneType.Hand && _activeCard.CardType == CardType.Spell;
+    public Player Activator { get; }
+    public Player OppPlayer { get; }
+    Card _activeCard;
+    public Card ActiveCard => _activeCard;
+    public Effect ActivateEffect => _activeCard.Effect;
     Zone _activeZone;
 
-    public void Init(ActionContext ctx)
+    public Action_Activate(GameState gameState, Card activeCard)
     {
-        _curPlayer = ctx.player;
-        _oppPlayer = ctx.opponent;
-        _card = ctx.selectedCard;
-        _activeZone = _card.Zone;
+        Activator = gameState.CurOperator;
+        OppPlayer = gameState.CurOpponent;
+        _activeCard = activeCard;
+        _activeZone = _activeCard.Zone;
     }
 
-    public bool CheckRule(Card card, Player player, GameState state)
+    public static bool StaticCheckRule(Card card, Player player, GameState state)
     {
         if (!card.HasEffect) return false;
         // 原作でのカード効果はフェルトで発動するとは限らないが、今はそんなカードを配置してないから、飛ばしておく
@@ -27,6 +29,8 @@ public class Action_Activate : IPlayerAction
 
         if (card.Zone.type == ZoneType.Hand)
         {
+            if (player != state.TurnOwner)
+                return false;
             if (card.CardType != CardType.Spell)
                 return false;
             if (player.GetAvailableZoneCount(card.FieldZone) == 0)
@@ -51,15 +55,21 @@ public class Action_Activate : IPlayerAction
         return false;
     }
 
+    public bool CheckRule(Card card, Player player, GameState state)
+    {
+        return StaticCheckRule(card, player, state);
+    }
+
     EffectContext _ctx;
     public async Task Activate()
     {
-        var effect = _card.Effect;
+        var effect = _activeCard.Effect;
+        effect.First.SetActivated(true);
         _ctx = new()
         {
-            activater = _curPlayer,
-            opponent = _oppPlayer,
-            srcCard = _card,
+            activator = Activator,
+            opponent = OppPlayer,
+            srcCard = _activeCard,
             targetCards = null,
             activeZone = _activeZone,
         };
@@ -67,14 +77,14 @@ public class Action_Activate : IPlayerAction
         {
             await effect.First.Cost.PayCost(_ctx);
         }
-        if (_activeZone != _card.Zone)
+        if (_activeZone != _activeCard.Zone)
         {
-            DuelAction.MoveCard(_curPlayer, _card, _activeZone.type, _activeZone.slot);
+            DuelAction.MoveCard(Activator, _activeCard, _activeZone.type, _activeZone.slot);
         }
 
-        if (_card.Face == CardFace.FaceDown && _card.CardType != CardType.Monster)
+        if (_activeCard.Face == CardFace.FaceDown && _activeCard.CardType != CardType.Monster)
         {
-            DuelAction.Flip(_card);
+            DuelAction.Flip(_activeCard);
         }
 
         if (effect.First.IsTarget)
@@ -92,7 +102,7 @@ public class Action_Activate : IPlayerAction
 
     public Task Execute()
     {
-        var effect = _card.Effect;
+        var effect = _activeCard.Effect;
         // 不取对象的效果直接处理；取对象的效果在失去对象时不处理
         bool hasTarget = _ctx.targetCards != null && _ctx.targetCards.Count != 0;
         if (!effect.First.IsTarget || hasTarget)
@@ -100,16 +110,16 @@ public class Action_Activate : IPlayerAction
             effect.First.Excute(_ctx);
         }
 
-        if (_card.CardType != CardType.Monster)
+        if (_activeCard.CardType != CardType.Monster)
         {
-            DuelAction.MoveCard(_curPlayer, _card, ZoneType.GY);
+            DuelAction.MoveCard(Activator, _activeCard, ZoneType.GY);
         }
         return Task.CompletedTask;
     }
 
     public async Task SelectTarget()
     {
-        var targets = _curPlayer.GetAvailableZone(ZoneType.SpellTrap);
+        var targets = Activator.GetAvailableZone(ZoneType.SpellTrap);
         _activeZone = await DuelAction.Select(targets, true);
     }
 }

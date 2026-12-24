@@ -12,7 +12,7 @@ public static class CardScripts
             ["003"] = () => new Effect()
             {
                 SpellSpeed = 1,
-                Actions = new List<IEffectAction>() {
+                EffectActions = new List<IEffectAction>() {
                     new EffectAction_Damage(new PlayerSelector_Opponent(), new Value_Const(500))
                 }
             },
@@ -20,7 +20,7 @@ public static class CardScripts
             ["004"] = () => new Effect()
             {
                 SpellSpeed = 1,
-                Actions = new List<IEffectAction>() {
+                EffectActions = new List<IEffectAction>() {
                     new EffectAction_Heal(new PlayerSelector_Self(), new Value_Const(500))
                 }
             },
@@ -28,7 +28,7 @@ public static class CardScripts
             ["005"] = () => new Effect()
             {
                 SpellSpeed = 1,
-                Actions = new List<IEffectAction>() {
+                EffectActions = new List<IEffectAction>() {
                     new EffectAction_Draw(new PlayerSelector_Self(), new Value_Const(2))
                 }
             },
@@ -36,7 +36,7 @@ public static class CardScripts
             ["006"] = () => new Effect()
             {
                 SpellSpeed = 2,
-                Actions = new List<IEffectAction>() {
+                EffectActions = new List<IEffectAction>() {
                     new EffectAction_Destroy(
                         cardSelector:new CardSelector_Zone(new PlayerSelector_Opponent(), new Value_Const(1),ZoneType.Monster,ZoneType.SpellTrap),
                         isTarget:true,
