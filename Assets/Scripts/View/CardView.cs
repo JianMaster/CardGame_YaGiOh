@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+
+public class CardView : MonoBehaviour, IPointerClickHandler
+{
+    [SerializeField] GameObject _front;
+    [SerializeField] GameObject _back;
+    [SerializeField] SpriteRenderer _frame;
+    [SerializeField] HighlightFrame _highlight;
+    [SerializeField] SortingGroup _sortingGroup;
+    [SerializeField] TextMesh _nameText;
+    [SerializeField] TextMesh _typeText;
+    [SerializeField] TextMesh _levelText;
+    [SerializeField] TextMesh _statText;
+    [SerializeField] Color _monsterColor;
+    [SerializeField] Color _spellColor;
+    [SerializeField] Color _trapColor;
+
+    public Card Card { get; private set; }
+    public event Action<Card> Clicked;
+
+    public void Init(Card card)
+    {
+        Card = card;
+        name = $"Card_{card.ID}";
+
+        var text = TextData.Instance;
+        var monster = card.Monster;
+        _nameText.text = card.Name;
+        _frame.color = card.CardType switch
+        {
+            CardType.Monster => _monsterColor,
+            CardType.Spell => _spellColor,
+            _ => _trapColor,
+        };
+        _typeText.text = monster == null
+            ? text.GetEnumText(card.CardType)
+            : $"{text.GetEnumText(monster.Attribute)}/{text.GetEnumText(monster.Type)}";
+        _levelText.text = monster == null ? "" : $"★{monster.Level}";
+        _statText.text = monster == null ? "" : $"{monster.Atk}/{monster.Def}";
+    }
+
+    public void ShowFront(bool isFront)
+    {
+        _front.SetActive(isFront);
+        _back.SetActive(!isFront);
+    }
+
+    public void SetHighlight(HighlightType type)
+    {
+        _highlight.Show(type);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (Card.Zone.type == ZoneType.Deck) return;
+        Clicked?.Invoke(Card);
+    }
+}
