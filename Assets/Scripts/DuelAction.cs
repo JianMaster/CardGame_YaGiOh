@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using NUnit.Framework;
 using UnityEngine;
 
 public static class DuelAction
@@ -20,9 +21,9 @@ public static class DuelAction
             SelectRequest = null;
         }
     }
-    async public static Task<Action_Activate> TryAskChain(int spellSpeed, Player chainPlayer, Player activator, GameState gameState)
+    async public static Task<Action_Activate> TryAskChain(int spellSpeed, Player chainPlayer, GameState gameState)
     {
-        gameState.UpdateOperator(chainPlayer);
+        Assert.Equals(gameState.CurOperator, chainPlayer);
         Action_Activate action = null;
         List<IPlayerAction> actions = new();
         var allCards = chainPlayer.GetCards(ZoneType.Hand, ZoneType.Monster, ZoneType.SpellTrap, ZoneType.GY);
@@ -38,7 +39,6 @@ public static class DuelAction
         }
         if (actions.Count == 0)
         {
-            gameState.UpdateOperator(activator);
             return null;
         }
         try
@@ -64,10 +64,6 @@ public static class DuelAction
         catch (OperationCanceledException)
         {
             return null;
-        }
-        finally
-        {
-            gameState.UpdateOperator(activator);
         }
     }
     public static void Draw(Player player, int count)

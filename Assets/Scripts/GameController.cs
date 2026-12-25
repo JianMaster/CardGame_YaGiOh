@@ -53,18 +53,24 @@ public class GameController
         if (action is Action_Activate action_Activate)
         {
             await action_Activate.Activate();
-            var speed = action_Activate.ActivateEffect.SpellSpeed;
-            var activator = action_Activate.Activator;
-            var oppPlayer = action_Activate.OppPlayer;
-            var chainAction = await DuelAction.TryAskChain(speed, oppPlayer, activator, _gameState);
-            if (chainAction != null)
-                await ExecuteAction(chainAction);
-            // chainAction = await DuelAction.AskChain(action_Activate);
-            // if (chainAction != null)
-            //     await ExecuteAction(chainAction);
-
+            await AskChain(action_Activate);
         }
 
         await action.Execute();
+    }
+
+    async Task AskChain(Action_Activate targetAction)
+    {
+        var speed = targetAction.ActivateEffect.SpellSpeed;
+        var activator = targetAction.Activator;
+        var chainPlayer = targetAction.OppPlayer;
+
+        _gameState.UpdateOperator(chainPlayer);
+
+        var chainAction = await DuelAction.TryAskChain(speed, chainPlayer, _gameState);
+        if (chainAction != null)
+            await ExecuteAction(chainAction);
+
+        _gameState.UpdateOperator(activator);
     }
 }
