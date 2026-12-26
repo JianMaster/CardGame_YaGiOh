@@ -4,7 +4,9 @@ using UnityEngine;
 public class GameState
 {
     Player _player1;
+    public Player Player1 =>_player1;
     Player _player2;
+    public Player Player2 =>_player2;
     bool _first; // true为player1先手，false为后手
 
     public bool CanQueryAction { get; set; } = true;
@@ -32,7 +34,7 @@ public class GameState
         return player == _player1 ? _player2 : _player1;
     }
 
-    public void UpdateOperator(Player player)
+    internal void UpdateOperator(Player player)
     {
         CurOperator = player;
     }
@@ -44,7 +46,7 @@ public class GameState
         _player2.TurnStart();
     }
 
-    public void NextPhase()
+    internal void NextPhase()
     {
         if (CurPhase == Phase.End)
         {

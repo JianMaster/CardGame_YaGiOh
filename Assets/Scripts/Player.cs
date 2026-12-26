@@ -47,7 +47,7 @@ public class Player
         }
     }
 
-    public void MoveCard(Card card, ZoneType to, int toSlot = -1)
+    internal void MoveCard(Card card, ZoneType to, int toSlot = -1)
     {
         ZoneType from = card.Zone.type;
         int fromId = card.Zone.slot;
@@ -90,7 +90,7 @@ public class Player
     }
 
 
-    public void TurnStart()
+    internal void TurnStart()
     {
         NormalSummonCount = 0;
         _hand.ForEach(card => card.TurnStart());
@@ -99,9 +99,9 @@ public class Player
         _spellTrapZone.ForEach(card => card?.TurnStart());
     }
 
-    public void TurnEnd() { }
+    internal void TurnEnd() { }
 
-    public void ChangeHp(int value)
+    internal void ChangeHp(int value)
     {
         LifePoint += value;
         Log($"生命变化：{value}, 生命值剩余{LifePoint}");
@@ -175,7 +175,7 @@ public class Player
         return zones;
     }
 
-    public void OnNormalSummon()
+    internal void OnNormalSummon()
     {
         NormalSummonCount++;
     }

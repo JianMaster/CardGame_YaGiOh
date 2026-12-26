@@ -1,0 +1,16 @@
+{
+    "name": "GameView",
+    "rootNamespace": "",
+    "references": [
+        "GUID:becc9e051729c654c839d1abbb896e67"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

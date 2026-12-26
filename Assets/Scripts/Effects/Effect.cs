@@ -24,7 +24,7 @@ public class Effect
         return pass;
     }
 
-    public void TurnStart()
+    internal void TurnStart()
     {
         foreach (var effect in EffectActions)
         {

@@ -37,7 +37,7 @@ public class Card
         }
     }
 
-    public void InitEffect(Effect effect)
+    internal void InitEffect(Effect effect)
     {
         _effect = effect;
     }
@@ -47,7 +47,7 @@ public class Card
         return CardType == cardType;
     }
 
-    public void ChangeZone(ZoneType type, int slot)
+    internal void ChangeZone(ZoneType type, int slot)
     {
         Zone = new Zone()
         {
@@ -56,7 +56,7 @@ public class Card
         };
     }
 
-    public void ChangeFace(CardFace face)
+    internal void ChangeFace(CardFace face)
     {
         Face = face;
         if (face == CardFace.FaceDown)
@@ -65,11 +65,11 @@ public class Card
         }
     }
 
-    public void ChangePosition(MonterPosition position)
+    internal void ChangePosition(MonterPosition position)
     {
         _monster?.ChangePosition(position);
     }
-    public void TurnStart()
+    internal void TurnStart()
     {
         IsSetTurn = false;
         _monster?.TurnStart();
