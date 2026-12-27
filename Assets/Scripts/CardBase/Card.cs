@@ -12,7 +12,8 @@ public class Card
     public ZoneType FieldZone => CardType == CardType.Monster ? ZoneType.Monster : ZoneType.SpellTrap;
     public bool OnField => Zone.type == FieldZone;
 
-    public CardFace Face { get; protected set; } = CardFace.FaceUp;
+    public CardFace Face { get; protected set; } = CardFace.FaceDown;
+    public bool IsFront => Face == CardFace.FaceUp;
     public bool IsSetTurn { get; protected set; } = false;
 
     public string ID { get; protected set; }
@@ -21,6 +22,7 @@ public class Card
     public CardData Data => _data;
     public Effect Effect => _effect;
     public Card_Monster Monster => _monster;
+    public bool IsMonster => _monster != null;
     public bool HasEffect => _effect != null;
     public int EffectSpeed => Effect.SpellSpeed;
 

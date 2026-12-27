@@ -1,25 +1,40 @@
 using System;
+using System.Collections.Generic;
 
 public enum EventDefine
 {
     Damage,
     ChangeOperator,
+    MoveCard,
 }
 public static class EventSystem
 {
-    public static event Action<ChangeOperatorEvent> ChangeOperator;
-    public static event Action NextTurn;
-    public static event Action<DamageEvent> OnDamageEvent;
+    static Dictionary<EventDefine, Action<object>> _eventDic;
+    static event Action<object> MoveCard;
+    static event Action<object> ChangeOperator;
+    static EventSystem()
+    {
+        _eventDic = new()
+        {
+            {EventDefine.MoveCard, MoveCard},
+            {EventDefine.ChangeOperator, ChangeOperator},
+        };
+    }
     public static void Trigger(EventDefine e, object info)
     {
-        switch (e)
+        if (_eventDic.TryGetValue(e, out var action))
         {
-            case EventDefine.Damage:
-                OnDamageEvent?.Invoke((DamageEvent)info);
-                break;
-            case EventDefine.ChangeOperator:
-                ChangeOperator?.Invoke((ChangeOperatorEvent)info);
-                break;
+            action?.Invoke(info);
         }
+    }
+
+    public static void RegisterEvent(EventDefine e, Action<object> method)
+    {
+        _eventDic[e] += method;
+    }
+
+    public static void UnregisterEvent(EventDefine e, Action<object> method)
+    {
+        _eventDic[e] -= method;
     }
 }

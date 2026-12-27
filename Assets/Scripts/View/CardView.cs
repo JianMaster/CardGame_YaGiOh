@@ -35,11 +35,12 @@ public class CardView : MonoBehaviour, IPointerClickHandler
             CardType.Spell => _spellColor,
             _ => _trapColor,
         };
-        _typeText.text = monster == null
-            ? text.GetEnumText(card.CardType)
-            : $"{text.GetEnumText(monster.Attribute)}/{text.GetEnumText(monster.Type)}";
-        _levelText.text = monster == null ? "" : $"★{monster.Level}";
-        _statText.text = monster == null ? "" : $"{monster.Atk}/{monster.Def}";
+        _typeText.text = card.IsMonster ?
+        $"{text.GetEnumText(monster.Attribute)}/{text.GetEnumText(monster.Type)}" :
+        text.GetEnumText(card.CardType);
+        _levelText.text = card.IsMonster ? $"★{monster.Level}" : "";
+        _statText.text = card.IsMonster ? $"{monster.Atk}/{monster.Def}" : "";
+        ShowFront(card.IsFront);
     }
 
     public void ShowFront(bool isFront)

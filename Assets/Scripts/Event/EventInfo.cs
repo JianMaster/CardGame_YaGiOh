@@ -1,4 +1,4 @@
-public struct DamageEvent
+public class DamageEvent
 {
     public DamageType type;
     public Player source;
@@ -6,11 +6,15 @@ public struct DamageEvent
     public Card sourceCard;
     public int damage;
 }
-public struct ChangeOperatorEvent
+public class ChangeOperatorEvent
 {
     public Player player;
-    public ChangeOperatorEvent(Player player)
-    {
-        this.player = player;
-    }
+}
+
+public class MoveCardEvent
+{
+    public Player player;
+    public Card card;
+    public Zone from;
+    public Zone to;
 }

@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 
-public static class DuelAction
+internal static class DuelAction
 {
-    public static ISelectRequest SelectRequest { get; private set; }
-    async public static Task<T> Select<T>(IReadOnlyList<T> targets, bool canCancel)
+    internal static ISelectRequest SelectRequest { get; private set; }
+    async internal static Task<T> Select<T>(IReadOnlyList<T> targets, bool canCancel)
     {
         try
         {
@@ -21,7 +21,7 @@ public static class DuelAction
             SelectRequest = null;
         }
     }
-    async public static Task<Action_Activate> TryAskChain(int spellSpeed, Player chainPlayer, GameState gameState)
+    async internal static Task<Action_Activate> TryAskChain(int spellSpeed, Player chainPlayer, GameState gameState)
     {
         Assert.Equals(gameState.CurOperator, chainPlayer);
         Action_Activate action = null;
@@ -66,7 +66,7 @@ public static class DuelAction
             return null;
         }
     }
-    public static void Draw(Player player, int count)
+    internal static void Draw(Player player, int count)
     {
         var deck = player.GetZone(ZoneType.Deck);
         var hand = player.GetZone(ZoneType.Hand);
@@ -79,17 +79,26 @@ public static class DuelAction
             }
 
             Debug.Log(TextData.Instance.GetFormatText(Text_ID.DrawInfo, deck[^1].ShowInfo()));
+            deck[^1].ChangeFace(CardFace.FaceUp);
             MoveCard(player, deck[^1], ZoneType.Hand);
         }
         Debug.Log(string.Format(TextData.Instance.GetText(Text_ID.Draw), player.ID, count, hand.Count));
     }
 
-    public static void MoveCard(Player player, Card card, ZoneType to, int toSlot = -1)
+    internal static void MoveCard(Player player, Card card, ZoneType to, int toSlot = -1)
     {
+        var from = card.Zone;
         player.MoveCard(card, to, toSlot);
+        EventSystem.Trigger(EventDefine.MoveCard, new MoveCardEvent()
+        {
+            player = player,
+            card = card,
+            from = from,
+            to = card.Zone
+        });
     }
 
-    public static void Destroy(params Card[] cards)
+    internal static void Destroy(params Card[] cards)
     {
         foreach (var card in cards)
         {
@@ -100,7 +109,7 @@ public static class DuelAction
         }
     }
 
-    public static void Damage(Player p1, Player p2, int v, DamageType type, Card c1, Card c2 = null)
+    internal static void Damage(Player p1, Player p2, int v, DamageType type, Card c1, Card c2 = null)
     {
         p2.ChangeHp(-v);
         var info = new DamageEvent()
@@ -114,36 +123,36 @@ public static class DuelAction
         EventSystem.Trigger(EventDefine.Damage, info);
     }
 
-    public static void Heal(Player p1, Player p2, int v, Card c1)
+    internal static void Heal(Player p1, Player p2, int v, Card c1)
     {
         p2.ChangeHp(v);
     }
 
-    public static void Set(Card card, Zone to)
+    internal static void Set(Card card, Zone to)
     {
         Player player = card.Owner;
-        MoveCard(player, card, to.type, to.slot);
         card.ChangeFace(CardFace.FaceDown);
         card.ChangePosition(MonterPosition.Defense);
+        MoveCard(player, card, to.type, to.slot);
     }
 
-    public static void Flip(Card card)
+    internal static void Flip(Card card)
     {
         if (card.Face == CardFace.FaceDown)
             card.ChangeFace(CardFace.FaceUp);
     }
 
-    public static void ChangePosition(Card card, MonterPosition position)
+    internal static void ChangePosition(Card card, MonterPosition position)
     {
         card.ChangePosition(position);
     }
 
-    public static void NormalSummon(Card card, Zone to)
+    internal static void NormalSummon(Card card, Zone to)
     {
         var player = card.Owner;
-        MoveCard(player, card, to.type, to.slot);
         card.ChangeFace(CardFace.FaceUp);
         card.ChangePosition(MonterPosition.Attack);
+        MoveCard(player, card, to.type, to.slot);
     }
 
 }

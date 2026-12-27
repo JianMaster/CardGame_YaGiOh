@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BattleFieldView : MonoBehaviour
 {
-    
+    [SerializeField] CardView _cardPrefab;
     [SerializeField] PlayerFieldView _player1Field;
     [SerializeField] PlayerFieldView _player2Field;
 
@@ -17,8 +18,87 @@ public class BattleFieldView : MonoBehaviour
         _interaction = interaction;
         _gameState = gameState;
 
-        _player1Field.Init(_gameState.Player1);
-        _player2Field.Init(_gameState.Player2);
+        InitPlayerField(_gameState.Player1, _player1Field);
+        InitPlayerField(_gameState.Player2, _player2Field);
+
+        RegisterEvent();
+    }
+    void InitPlayerField(Player player, PlayerFieldView fieldView)
+    {
+        fieldView.Init(player);
+        fieldView.SlotClicked += OnSlotClick;
+        var cards = player.GetCards(ZoneType.Deck);
+        foreach (var card in cards)
+        {
+            var cardView = CreateCard(card, fieldView.CardNode);
+            cardView.Clicked += OnCardClick;
+            fieldView.AddCard(card, cardView);
+        }
+    }
+
+    public void Refresh()
+    {
+        _player1Field.Refresh();
+        _player2Field.Refresh();
+    }
+
+    void ChangeOperator(object eventInfo)
+    {
+        _player1Field.SetIsShowHand(_gameState.CurOperator == _gameState.Player1);
+        _player2Field.SetIsShowHand(_gameState.CurOperator == _gameState.Player2);
+    }
+
+
+    void MoveCard(object eventInfo)
+    {
+        var info = (MoveCardEvent)eventInfo;
+        var fieldView = info.player == _gameState.Player1 ? _player1Field : _player2Field;
+        var cardView = fieldView.GetCardView(info.card);
+        var to = info.to;
+        var trans = to.type switch
+        {
+            ZoneType.Deck => fieldView.Deck,
+            ZoneType.Hand => fieldView.Hand,
+            ZoneType.Monster => fieldView.MonsterSlots[to.slot].transform,
+            ZoneType.SpellTrap => fieldView.SpellTrapSlots[to.slot].transform,
+            ZoneType.GY => fieldView.GY,
+            _ => fieldView.Deck,
+        };
+
+        cardView.transform.position = trans.position;
+        if (info.player == _gameState.CurOperator || to.type != ZoneType.Hand)
+        {
+            cardView.ShowFront(info.card.IsFront);
+        }
+    }
+
+    CardView CreateCard(Card card, Transform node)
+    {
+        var view = Instantiate(_cardPrefab, node);
+        view.Init(card);
+        return view;
+    }
+
+    void OnCardClick(Card card)
+    {
+
+    }
+
+    void OnSlotClick(Zone zone)
+    {
+
+    }
+
+    void RegisterEvent()
+    {
+        EventSystem.RegisterEvent(EventDefine.MoveCard, MoveCard);
+        EventSystem.RegisterEvent(EventDefine.ChangeOperator, ChangeOperator);
+    }
+
+    void OnDisable()
+    {
+        EventSystem.UnregisterEvent(EventDefine.MoveCard, MoveCard);
+        EventSystem.UnregisterEvent(EventDefine.ChangeOperator, ChangeOperator);
     }
 
 }

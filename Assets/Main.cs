@@ -33,6 +33,8 @@ public class Main : MonoBehaviour
 
         _interaction.RunQuery(_inputData);
         _gameController.Update();
+
+        _battleFieldView.Refresh();
     }
 
 
