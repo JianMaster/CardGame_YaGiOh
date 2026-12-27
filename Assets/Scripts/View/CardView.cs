@@ -3,8 +3,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 
-public class CardView : MonoBehaviour, IPointerClickHandler
+public class CardView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
+    const float DEFALUT_ORDER = -0.1f;
     [SerializeField] GameObject _front;
     [SerializeField] GameObject _back;
     [SerializeField] SpriteRenderer _frame;
@@ -20,7 +21,9 @@ public class CardView : MonoBehaviour, IPointerClickHandler
 
     Card _card;
     public Card Card { get; private set; }
-    public event Action<Card> Clicked;
+    public event Action<Card, CardView> Clicked;
+    public event Action<CardView> PointerEnter;
+    public event Action<CardView> PointerExit;
 
     public void Init(Card card)
     {
@@ -58,7 +61,7 @@ public class CardView : MonoBehaviour, IPointerClickHandler
 
     public void PlaceCard(Vector3 postion)
     {
-        transform.position = postion;
+        transform.position = new Vector3(postion.x, postion.y, DEFALUT_ORDER);
     }
 
     public void SetHighlight(HighlightType type)
@@ -69,6 +72,16 @@ public class CardView : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         if (_card.Zone.type == ZoneType.Deck) return;
-        Clicked?.Invoke(_card);
+        Clicked?.Invoke(_card, this);
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        PointerEnter?.Invoke(this);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        PointerExit?.Invoke(this);
     }
 }

@@ -32,6 +32,8 @@ public class BattleFieldView : MonoBehaviour
         {
             var cardView = CreateCard(card, fieldView.CardNode);
             cardView.Clicked += OnCardClick;
+            cardView.PointerEnter += OnPointerEnter;
+            cardView.PointerExit += OnPointerExit;
             fieldView.AddCard(card, cardView);
         }
     }
@@ -80,9 +82,37 @@ public class BattleFieldView : MonoBehaviour
         return view;
     }
 
-    void OnCardClick(Card card)
+    CardView _cardView;
+    void OnCardClick(Card card, CardView cardView)
     {
+        if (!_interaction.IsSelectTarget)
+        {
+            _interaction.SelectCard(card.Zone);
+        }
+        else
+        {
 
+        }
+    }
+
+    void OnPointerEnter(CardView cardView)
+    {
+        if (!_interaction.IsSelectTarget)
+        {
+            if (_cardView != null)
+                _cardView.SetHighlight(HighlightType.None);
+
+            _cardView = cardView;
+            cardView.SetHighlight(HighlightType.Selected);
+        }
+    }
+
+    void OnPointerExit(CardView cardView)
+    {
+        if (!_interaction.IsSelectTarget)
+        {
+            cardView.SetHighlight(HighlightType.None);
+        }
     }
 
     void OnSlotClick(Zone zone)

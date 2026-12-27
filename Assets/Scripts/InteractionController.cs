@@ -29,61 +29,63 @@ public class InteractionController
         return false;
     }
 
-    bool TryGetSelectZone(InputData inputData, ref ZoneType zone)
+    bool TryGetSelectZone(InputData inputData, ref Zone zone)
     {
         if (inputData[InputType.Up] || inputData[InputType.Down])
         {
-            zone += inputData[InputType.Up] ? 1 : -1;
-            zone = (ZoneType)Mathf.Clamp((int)zone, (int)ZoneType.Hand, Enum.GetValues(typeof(ZoneType)).Length - 1);
+            zone.type += inputData[InputType.Up] ? 1 : -1;
+            zone.type = (ZoneType)Mathf.Clamp((int)zone.type, (int)ZoneType.Hand, Enum.GetValues(typeof(ZoneType)).Length - 1);
             return true;
         }
         return false;
     }
 
-    int _selectCardId = DEFAULT_ID;
-    ZoneType _curZone = ZoneType.Hand;
+    Zone _focusZone = Zone.Default;
+    public Zone FucusZone { get => _focusZone; set => _focusZone = value; }
     public void RunQuery(InputData inputData)
     {
         if (DuelAction.SelectRequest != null)
         {
             SelectTarget(inputData, DuelAction.SelectRequest);
-            return;
         }
-
-        if (inputData[InputType.NextPhase])
+        else
         {
-            ResetState();
-            PushAction.Invoke(new Action_NextPhase(_state));
-            return;
-        }
-
-        var player = _state.CurOperator;
-        if (TryGetSelectZone(inputData, ref _curZone))
-        {
-            _selectCardId = DEFAULT_ID;
-            Debug.Log($"当前选择区域: {_curZone}");
-        }
-        if (TryGetSelect(inputData, ref _selectCardId, player.GetZone(_curZone).Count))
-        {
-            var list = player.GetZone(_curZone);
-            Debug.Log($"当前玩家: {player.ID}, 当前选择区域: {_curZone}, 当前选择id: {_selectCardId}");
-            Debug.Log(list[_selectCardId] == null ? "当前区域没有卡牌" : list[_selectCardId].ShowInfo());
-        }
-
-        if (inputData[InputType.Confirm])
-        {
-            var list = player.GetZone(_curZone);
-            // 手牌数量会变化，旧下标可能已经越界
-            if (_selectCardId == DEFAULT_ID || _selectCardId >= list.Count || list[_selectCardId] == null)
+            if (inputData[InputType.NextPhase])
             {
-                Debug.Log("当前无可操作卡");
+                NextPhase();
                 return;
             }
-            var card = list[_selectCardId]; // 当前选择的卡牌
-            SelectAction(card);
-        }
 
-        return;
+            var player = _state.CurOperator;
+            if (TryGetSelectZone(inputData, ref _focusZone))
+            {
+                Debug.Log($"当前选择区域: {_focusZone}");
+            }
+            if (TryGetSelect(inputData, ref _focusZone.slot, player.GetZone(_focusZone.type).Count))
+            {
+                var list = player.GetZone(_focusZone.type);
+                Debug.Log($"当前玩家: {player.ID}, 当前选择区域: {_focusZone}, 当前选择id: {_focusZone.slot}");
+                Debug.Log(list[_focusZone.slot] == null ? "当前区域没有卡牌" : list[_focusZone.slot].ShowInfo());
+            }
+
+            if (inputData[InputType.Confirm])
+            {
+                SelectCard(_focusZone);
+            }
+        }
+    }
+
+    public void SelectCard(Zone zone)
+    {
+        var list = _state.CurOperator.GetZone(zone.type);
+        // 手牌数量会变化，旧下标可能已经越界
+        if (zone.slot == DEFAULT_ID || zone.slot >= list.Count || list[zone.slot] == null)
+        {
+            Debug.Log("当前无可操作卡");
+            return;
+        }
+        var card = list[zone.slot]; // 当前选择的卡牌
+        SelectAction(card);
     }
 
     async void SelectAction(Card card)
@@ -115,7 +117,8 @@ public class InteractionController
     }
 
     int _answerId = DEFAULT_ID;
-    public void SelectTarget(InputData input, ISelectRequest req)
+    public bool IsSelectTarget { get; private set; } = false;
+    internal void SelectTarget(InputData input, ISelectRequest req)
     {
         if (req.Count == 0)
         {
@@ -123,6 +126,7 @@ public class InteractionController
             _answerId = DEFAULT_ID;
             return;
         }
+        IsSelectTarget = true;
         if (TryGetSelect(input, ref _answerId, req.Count))
             Debug.Log(_answerId);
 
@@ -130,17 +134,25 @@ public class InteractionController
         {
             req.SetResult(_answerId);
             _answerId = DEFAULT_ID;
+            IsSelectTarget = false;
         }
         else if (input[InputType.Cancel] && req.CanCancel)
         {
             req.Cancel();
             _answerId = DEFAULT_ID;
+            IsSelectTarget = false;
         }
+    }
+
+    public void NextPhase()
+    {
+        ResetState();
+        PushAction.Invoke(new Action_NextPhase(_state));
     }
 
     void ResetState()
     {
-        _selectCardId = DEFAULT_ID;
+        _focusZone = Zone.Default;
         Debug.Log("重置状态");
     }
 }

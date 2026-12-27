@@ -121,7 +121,11 @@ public class Player
 
     public IReadOnlyList<Card> GetZone(ZoneType zoneType)
     {
-        return _zone[zoneType];
+        if (_zone.TryGetValue(zoneType, out var cards))
+        {
+            return cards;
+        }
+        return new List<Card>();
     }
     public IReadOnlyList<Card> GetCardsWithout(Card excludedCard, params ZoneType[] zoneTypes)
     {
