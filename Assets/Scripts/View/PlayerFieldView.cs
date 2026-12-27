@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class PlayerFieldView : MonoBehaviour
@@ -34,7 +35,7 @@ public class PlayerFieldView : MonoBehaviour
     public void AddCard(Card card, CardView cardView)
     {
         _cardDic.Add(card, cardView);
-        cardView.transform.position = Deck.position;
+        cardView.PlaceCard(Deck.position);
     }
     public CardView GetCardView(Card card) => _cardDic[card];
 
@@ -42,6 +43,7 @@ public class PlayerFieldView : MonoBehaviour
     {
         _deckCount.text = _player.GetZone(ZoneType.Deck).Count.ToString();
         _GYCount.text = _player.GetZone(ZoneType.GY).Count.ToString();
+        HandSort();
     }
 
     void InitSlots(SlotView[] slots, ZoneType type)
@@ -53,23 +55,29 @@ public class PlayerFieldView : MonoBehaviour
         }
     }
 
+    IReadOnlyList<CardView> GetHand()
+    {
+        return _cardDic.Where(kv => kv.Key.Zone.type == ZoneType.Hand).Select(kv => kv.Value).ToList();
+    }
     public void SetIsShowHand(bool isShow)
     {
-        foreach (var kv in _cardDic)
+        foreach (var view in GetHand())
         {
-            var card = kv.Key;
-            var view = kv.Value;
-            if (card.Zone.type == ZoneType.Hand)
-                view.ShowFront(isShow);
+            view.ShowFront(isShow);
         }
     }
 
     void HandSort()
     {
+        var handlist = GetHand();
+        int count = handlist.Count;
+        float offset = 1.2f;
+        float start = offset * ((count - 1) / 2.0f);
 
+        for (int i = 0; i < count; ++i)
+        {
+            var pos = handlist[i].transform.position;
+            handlist[i].PlaceCard(new(i * offset - start, pos.y, pos.z));
+        }
     }
-
-
-
-
 }

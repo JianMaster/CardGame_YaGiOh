@@ -105,7 +105,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HighlightFrame
   _renderer: {fileID: 5237799459420414304}
-  _candidateColor: {r: 0.3, g: 0.9, b: 0.45, a: 1}
+  _targetColor: {r: 0.3, g: 0.9, b: 0.45, a: 1}
   _selectedColor: {r: 1, g: 0.8, b: 0.1, a: 1}
 --- !u!1 &700920205266880014
 GameObject:

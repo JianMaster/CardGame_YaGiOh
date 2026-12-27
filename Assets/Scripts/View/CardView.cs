@@ -18,12 +18,13 @@ public class CardView : MonoBehaviour, IPointerClickHandler
     [SerializeField] Color _spellColor;
     [SerializeField] Color _trapColor;
 
+    Card _card;
     public Card Card { get; private set; }
     public event Action<Card> Clicked;
 
     public void Init(Card card)
     {
-        Card = card;
+        _card = card;
         name = $"Card_{card.ID}";
 
         var text = TextData.Instance;
@@ -43,10 +44,21 @@ public class CardView : MonoBehaviour, IPointerClickHandler
         ShowFront(card.IsFront);
     }
 
+    public void SetMonsterPosition(Card_Monster monster)
+    {
+        if (_card.IsMonster)
+            transform.rotation = Quaternion.Euler(0, 0, monster.Position == MonterPosition.Attack ? 0 : 90);
+    }
+
     public void ShowFront(bool isFront)
     {
         _front.SetActive(isFront);
         _back.SetActive(!isFront);
+    }
+
+    public void PlaceCard(Vector3 postion)
+    {
+        transform.position = postion;
     }
 
     public void SetHighlight(HighlightType type)
@@ -56,7 +68,7 @@ public class CardView : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (Card.Zone.type == ZoneType.Deck) return;
-        Clicked?.Invoke(Card);
+        if (_card.Zone.type == ZoneType.Deck) return;
+        Clicked?.Invoke(_card);
     }
 }

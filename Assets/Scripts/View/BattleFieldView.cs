@@ -65,10 +65,11 @@ public class BattleFieldView : MonoBehaviour
             _ => fieldView.Deck,
         };
 
-        cardView.transform.position = trans.position;
+        cardView.PlaceCard(trans.position);
         if (info.player == _gameState.CurOperator || to.type != ZoneType.Hand)
         {
             cardView.ShowFront(info.card.IsFront);
+            cardView.SetMonsterPosition(info.card.Monster);
         }
     }
 
