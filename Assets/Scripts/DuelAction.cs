@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using NUnit.Framework;
 using UnityEngine;
 
 internal static class DuelAction
@@ -23,7 +22,6 @@ internal static class DuelAction
     }
     async internal static Task<Action_Activate> TryAskChain(int spellSpeed, Player chainPlayer, GameState gameState)
     {
-        Assert.Equals(gameState.CurOperator, chainPlayer);
         Action_Activate action = null;
         List<IPlayerAction> actions = new();
         var allCards = chainPlayer.GetCards(ZoneType.Hand, ZoneType.Monster, ZoneType.SpellTrap, ZoneType.GY);

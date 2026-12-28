@@ -6,12 +6,25 @@ public class InteractionController
 {
     const int DEFAULT_ID = -1;
     GameState _state;
+    List<IReadOnlyList<Card>> _keyIndexList;
+    Focus _focus;
+    public Focus CurFocus => _focus;
 
     public event Action<IPlayerAction> PushAction;
 
     public InteractionController(GameState state)
     {
         _state = state;
+        _keyIndexList = new()
+        {
+            state.Player1.GetZone(ZoneType.Hand),
+            state.Player1.GetZone(ZoneType.SpellTrap),
+            state.Player1.GetZone(ZoneType.Monster),
+            state.Player2.GetZone(ZoneType.Monster),
+            state.Player2.GetZone(ZoneType.SpellTrap),
+            state.Player2.GetZone(ZoneType.Hand),
+        };
+        _focus = new();
     }
 
     bool TryGetSelect(InputData inputData, ref int selectId, int count)
@@ -29,19 +42,57 @@ public class InteractionController
         return false;
     }
 
-    bool TryGetSelectZone(InputData inputData, ref Zone zone)
+    void SelectCard_keyboard(InputData inputData, Focus outfocus)
     {
         if (inputData[InputType.Up] || inputData[InputType.Down])
         {
-            zone.type += inputData[InputType.Up] ? 1 : -1;
-            zone.type = (ZoneType)Mathf.Clamp((int)zone.type, (int)ZoneType.Hand, Enum.GetValues(typeof(ZoneType)).Length - 1);
-            return true;
+            outfocus.Y += inputData[InputType.Up] ? 1 : -1;
+            outfocus.Y = Mathf.Clamp(outfocus.Y, 0, _keyIndexList.Count - 1);
+            if (_keyIndexList[outfocus.Y].Count != 0)
+            {
+                outfocus.X = Mathf.Clamp(outfocus.X, 0, _keyIndexList[outfocus.Y].Count - 1);
+                outfocus.Select = _keyIndexList[outfocus.Y][outfocus.X];
+            }
         }
-        return false;
+
+        if (_keyIndexList[outfocus.Y].Count == 0)
+        {
+            outfocus.X = DEFAULT_ID;
+            outfocus.Select = null;
+            return;
+        }
+
+        if (inputData[InputType.Left] || inputData[InputType.Right])
+        {
+            outfocus.X += inputData[InputType.Left] ? -1 : 1;
+            outfocus.X = Mathf.Clamp(outfocus.X, 0, _keyIndexList[outfocus.Y].Count - 1);
+            outfocus.Select = _keyIndexList[outfocus.Y][outfocus.X];
+        }
     }
 
-    Zone _focusZone = Zone.Default;
-    public Zone FucusZone { get => _focusZone; set => _focusZone = value; }
+    public void Select_mouse(Card select)
+    {
+        if (select == null)
+        {
+            _focus.Select = null;
+            return;
+        }
+        for (int y = 0; y < _keyIndexList.Count; y++)
+        {
+            for (int x = 0; x < _keyIndexList[y].Count; x++)
+            {
+                if (_keyIndexList[y][x] == select)
+                {
+                    _focus.Y = y;
+                    _focus.X = x;
+                    _focus.Select = select;
+                }
+            }
+        }
+    }
+
+    Card _focusCard;
+    public Card FocusCard => _focusCard;
     public void RunQuery(InputData inputData)
     {
         if (DuelAction.SelectRequest != null)
@@ -50,45 +101,28 @@ public class InteractionController
         }
         else
         {
+            _focusCard = null;
             if (inputData[InputType.NextPhase])
             {
                 NextPhase();
                 return;
             }
 
-            var player = _state.CurOperator;
-            if (TryGetSelectZone(inputData, ref _focusZone))
-            {
-                Debug.Log($"当前选择区域: {_focusZone}");
-            }
-            if (TryGetSelect(inputData, ref _focusZone.slot, player.GetZone(_focusZone.type).Count))
-            {
-                var list = player.GetZone(_focusZone.type);
-                Debug.Log($"当前玩家: {player.ID}, 当前选择区域: {_focusZone}, 当前选择id: {_focusZone.slot}");
-                Debug.Log(list[_focusZone.slot] == null ? "当前区域没有卡牌" : list[_focusZone.slot].ShowInfo());
-            }
+            SelectCard_keyboard(inputData, _focus);
 
             if (inputData[InputType.Confirm])
             {
-                SelectCard(_focusZone);
+                if (_focus.Select == null)
+                {
+                    Debug.Log("当前无可操作卡");
+                    return;
+                }
+                SelectAction(_focus.Select);
             }
         }
     }
 
-    public void SelectCard(Zone zone)
-    {
-        var list = _state.CurOperator.GetZone(zone.type);
-        // 手牌数量会变化，旧下标可能已经越界
-        if (zone.slot == DEFAULT_ID || zone.slot >= list.Count || list[zone.slot] == null)
-        {
-            Debug.Log("当前无可操作卡");
-            return;
-        }
-        var card = list[zone.slot]; // 当前选择的卡牌
-        SelectAction(card);
-    }
-
-    async void SelectAction(Card card)
+    public async void SelectAction(Card card)
     {
         var actions = ActionQuery.GetAvailableAction(card, card.Owner, _state);
         if (actions != null && actions.Count != 0)
@@ -96,6 +130,7 @@ public class InteractionController
             Debug.Log($"进入指令选择，当前可用指令: {string.Join(" ", actions)}");
             try
             {
+                _focusCard = card;
                 var action = await DuelAction.Select(actions, true);
                 if (action.NeedSelect)
                 {
@@ -117,7 +152,6 @@ public class InteractionController
     }
 
     int _answerId = DEFAULT_ID;
-    public bool IsSelectTarget { get; private set; } = false;
     internal void SelectTarget(InputData input, ISelectRequest req)
     {
         if (req.Count == 0)
@@ -126,7 +160,6 @@ public class InteractionController
             _answerId = DEFAULT_ID;
             return;
         }
-        IsSelectTarget = true;
         if (TryGetSelect(input, ref _answerId, req.Count))
             Debug.Log(_answerId);
 
@@ -134,13 +167,11 @@ public class InteractionController
         {
             req.SetResult(_answerId);
             _answerId = DEFAULT_ID;
-            IsSelectTarget = false;
         }
         else if (input[InputType.Cancel] && req.CanCancel)
         {
             req.Cancel();
             _answerId = DEFAULT_ID;
-            IsSelectTarget = false;
         }
     }
 
@@ -152,7 +183,7 @@ public class InteractionController
 
     void ResetState()
     {
-        _focusZone = Zone.Default;
+        _focus.Reset();
         Debug.Log("重置状态");
     }
 }

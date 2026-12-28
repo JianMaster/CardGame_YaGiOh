@@ -10,7 +10,8 @@ public class GameState
     bool _first; // true为player1先手，false为后手
 
     public bool CanQueryAction { get; set; } = true;
-    public Phase CurPhase { get; private set; }
+    Phase _phase;
+    public Phase CurPhase => _phase;
     public int Turn { get; private set; } = 1;
     public Player TurnOwner => (Turn + (_first ? 0 : 1)) % 2 == 1 ? _player1 : _player2;
     public Player Opponent => TurnOwner == _player1 ? _player2 : _player1;
@@ -20,7 +21,7 @@ public class GameState
 
     public GameState(bool first, PlayerData data1, PlayerData data2)
     {
-        CurPhase = Phase.Draw;
+        _phase = Phase.Draw;
 
         _first = first;
         _player1 = new(1, data1);
@@ -52,24 +53,24 @@ public class GameState
 
     internal void NextPhase()
     {
-        if (CurPhase == Phase.End)
+        if (_phase == Phase.End)
         {
             Turn++;
-            CurPhase = Phase.Draw;
+            _phase = Phase.Draw;
             NewTurn();
         }
         else
         {
-            if (Turn == 1 && CurPhase == Phase.Main1)
+            if (Turn == 1 && _phase == Phase.Main1)
             {
-                CurPhase = Phase.End;
+                _phase = Phase.End;
             }
             else
             {
-                CurPhase++;
+                _phase++;
             }
         }
 
-        Debug.Log($"当前回合{Turn}, 当前阶段{CurPhase}");
+        Debug.Log($"当前回合{Turn}, 当前阶段{_phase}");
     }
 }

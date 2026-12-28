@@ -7,6 +7,7 @@ public interface ISelectRequest
     bool CanCancel { get; }
     void SetResult(int idx);
     void Cancel();
+    int IndexOf(object target);
 }
 
 public class SelectRequest<T> : ISelectRequest
@@ -22,12 +23,23 @@ public class SelectRequest<T> : ISelectRequest
     }
 
     public int Count => _targets.Count;
-
     public bool CanCancel => _canCancel;
 
     public void Cancel()
     {
         _tcs.TrySetCanceled();
+    }
+
+    public int IndexOf(object target)
+    {
+        for (int i = 0; i < _targets.Count; ++i)
+        {
+            if (_targets[i].Equals(target))
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void SetResult(int idx)

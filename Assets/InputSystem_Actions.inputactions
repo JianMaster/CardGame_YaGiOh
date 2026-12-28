@@ -1085,6 +1085,17 @@
                 },
                 {
                     "name": "",
+                    "id": "2d07f7a7-613f-4441-a4ab-90ae82609df0",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Cancel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "133f1196-3345-4b7d-9bc2-2ef892dbaf8d",
                     "path": "<Keyboard>/leftArrow",
                     "interactions": "",

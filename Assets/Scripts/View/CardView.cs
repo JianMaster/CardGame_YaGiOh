@@ -20,15 +20,15 @@ public class CardView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandle
     [SerializeField] Color _trapColor;
 
     Card _card;
-    public Card Card { get; private set; }
-    public event Action<Card, CardView> Clicked;
+    public Card Card => _card;
+    public event Action<CardView> Clicked;
     public event Action<CardView> PointerEnter;
     public event Action<CardView> PointerExit;
 
     public void Init(Card card)
     {
         _card = card;
-        name = $"Card_{card.ID}";
+        name = $"Player{card.Owner.ID}_Card_{card.ID}";
 
         var text = TextData.Instance;
         var monster = card.Monster;
@@ -71,8 +71,8 @@ public class CardView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandle
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (_card.Zone.type == ZoneType.Deck) return;
-        Clicked?.Invoke(_card, this);
+        if (eventData.button != PointerEventData.InputButton.Left && _card.Zone.type == ZoneType.Deck) return;
+        Clicked?.Invoke(this);
     }
 
     public void OnPointerEnter(PointerEventData eventData)

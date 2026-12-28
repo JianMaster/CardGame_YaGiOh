@@ -6,12 +6,14 @@ public class BattleFieldView : MonoBehaviour
     [SerializeField] CardView _cardPrefab;
     [SerializeField] PlayerFieldView _player1Field;
     [SerializeField] PlayerFieldView _player2Field;
+    [SerializeField] Transform _node_cards;
 
     public PlayerFieldView Player1Field => _player1Field;
     public PlayerFieldView Player2Field => _player2Field;
 
     InteractionController _interaction;
     GameState _gameState;
+    Dictionary<Card, CardView> _cardDic = new();
 
     public void Init(InteractionController interaction, GameState gameState)
     {
@@ -30,10 +32,11 @@ public class BattleFieldView : MonoBehaviour
         var cards = player.GetCards(ZoneType.Deck);
         foreach (var card in cards)
         {
-            var cardView = CreateCard(card, fieldView.CardNode);
+            var cardView = CreateCard(card, _node_cards);
             cardView.Clicked += OnCardClick;
             cardView.PointerEnter += OnPointerEnter;
             cardView.PointerExit += OnPointerExit;
+            _cardDic.Add(card, cardView);
             fieldView.AddCard(card, cardView);
         }
     }
@@ -42,6 +45,7 @@ public class BattleFieldView : MonoBehaviour
     {
         _player1Field.Refresh();
         _player2Field.Refresh();
+        ShowHighLight();
     }
 
     void ChangeOperator(object eventInfo)
@@ -55,7 +59,7 @@ public class BattleFieldView : MonoBehaviour
     {
         var info = (MoveCardEvent)eventInfo;
         var fieldView = info.player == _gameState.Player1 ? _player1Field : _player2Field;
-        var cardView = fieldView.GetCardView(info.card);
+        var cardView = _cardDic[info.card];
         var to = info.to;
         var trans = to.type switch
         {
@@ -75,6 +79,15 @@ public class BattleFieldView : MonoBehaviour
         }
     }
 
+    void ShowHighLight()
+    {
+        foreach (var kv in _cardDic)
+        {
+            var select = _interaction.CurFocus.Select;
+            kv.Value.SetHighlight(select != null && kv.Key == select ? HighlightType.Selected : HighlightType.None);
+        }
+    }
+
     CardView CreateCard(Card card, Transform node)
     {
         var view = Instantiate(_cardPrefab, node);
@@ -82,12 +95,11 @@ public class BattleFieldView : MonoBehaviour
         return view;
     }
 
-    CardView _cardView;
-    void OnCardClick(Card card, CardView cardView)
+    void OnCardClick(CardView view)
     {
-        if (!_interaction.IsSelectTarget)
+        if (_interaction.FocusCard == null)
         {
-            _interaction.SelectCard(card.Zone);
+            _interaction.SelectAction(view.Card);
         }
         else
         {
@@ -95,23 +107,19 @@ public class BattleFieldView : MonoBehaviour
         }
     }
 
-    void OnPointerEnter(CardView cardView)
+    void OnPointerEnter(CardView view)
     {
-        if (!_interaction.IsSelectTarget)
+        if (_interaction.FocusCard == null)
         {
-            if (_cardView != null)
-                _cardView.SetHighlight(HighlightType.None);
-
-            _cardView = cardView;
-            cardView.SetHighlight(HighlightType.Selected);
+            _interaction.Select_mouse(view.Card);
         }
     }
 
-    void OnPointerExit(CardView cardView)
+    void OnPointerExit(CardView view)
     {
-        if (!_interaction.IsSelectTarget)
+        if (_interaction.FocusCard == null)
         {
-            cardView.SetHighlight(HighlightType.None);
+            _interaction.Select_mouse(null);
         }
     }
 

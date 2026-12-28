@@ -12,7 +12,6 @@ public class PlayerFieldView : MonoBehaviour
     [SerializeField] Transform _GY;
     [SerializeField] TextMesh _deckCount;
     [SerializeField] TextMesh _GYCount;
-    [SerializeField] Transform _node_cards;
 
     Player _player;
     Dictionary<Card, CardView> _cardDic = new();
@@ -21,7 +20,6 @@ public class PlayerFieldView : MonoBehaviour
     public Transform Hand => _hand;
     public Transform Deck => _deck;
     public Transform GY => _GY;
-    public Transform CardNode => _node_cards;
 
     public event Action<Zone> SlotClicked;
 
@@ -37,7 +35,6 @@ public class PlayerFieldView : MonoBehaviour
         _cardDic.Add(card, cardView);
         cardView.PlaceCard(Deck.position);
     }
-    public CardView GetCardView(Card card) => _cardDic[card];
 
     public void Refresh()
     {
@@ -57,7 +54,7 @@ public class PlayerFieldView : MonoBehaviour
 
     IReadOnlyList<CardView> GetHand()
     {
-        return _cardDic.Where(kv => kv.Key.Zone.type == ZoneType.Hand).Select(kv => kv.Value).ToList();
+        return _player.GetZone(ZoneType.Hand).Select(card => _cardDic[card]).ToList();
     }
     public void SetIsShowHand(bool isShow)
     {
