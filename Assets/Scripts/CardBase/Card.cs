@@ -51,12 +51,7 @@ public class Card
 
     internal void ChangeZone(int id, ZoneType type, int slot)
     {
-        Zone = new Zone()
-        {
-            id = id,
-            type = type,
-            slot = slot
-        };
+        Zone = new Zone(id, type, slot);
     }
 
     internal void ChangeFace(CardFace face)

@@ -167,12 +167,7 @@ public class Player
         {
             if (_zone[zoneType][i] == null)
             {
-                zones.Add(new()
-                {
-                    id = ID,
-                    type = zoneType,
-                    slot = i
-                });
+                zones.Add(new Zone(ID, zoneType, i));
             }
         }
 

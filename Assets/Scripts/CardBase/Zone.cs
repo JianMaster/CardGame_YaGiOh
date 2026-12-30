@@ -1,11 +1,18 @@
 using System;
 
-public struct Zone : IEquatable<Zone>
+public readonly struct Zone : IEquatable<Zone>
 {
-    public static readonly Zone Default = new() { id = 1, type = ZoneType.None, slot = -1 };
-    public int id;
-    public ZoneType type;
-    public int slot;
+    public static readonly Zone Default = new(1, ZoneType.None, -1);
+    public readonly int id;
+    public readonly ZoneType type;
+    public readonly int slot;
+
+    public Zone(int id, ZoneType type, int slot)
+    {
+        this.id = id;
+        this.type = type;
+        this.slot = slot;
+    }
 
     public bool Equals(Zone other)
     {
