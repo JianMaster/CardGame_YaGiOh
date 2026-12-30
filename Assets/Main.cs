@@ -11,6 +11,7 @@ public class Main : MonoBehaviour
     [SerializeField] PlayerData data1;
     [SerializeField] PlayerData data2;
     [SerializeField] BattleFieldView _battleFieldView;
+    [SerializeField] DuelInfoPanel _duelInfoPanel;
     InputData _inputData = new();
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -21,6 +22,7 @@ public class Main : MonoBehaviour
         _gameController = new(_state);
         _interaction.PushAction += _gameController.PushAction;
         _battleFieldView.Init(_interaction, _state);
+        _duelInfoPanel.Init(_interaction, _state);
 
         _gameController.GameStart();
     }
@@ -35,6 +37,7 @@ public class Main : MonoBehaviour
         _gameController.Update();
 
         _battleFieldView.Refresh();
+        _duelInfoPanel.Refresh();
     }
 
 

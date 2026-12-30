@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -8,6 +9,8 @@ public interface ISelectRequest
     void SetResult(int idx);
     void Cancel();
     int IndexOf(object target);
+    object Pre(object cur);
+    object Next(object cur);
 }
 
 public class SelectRequest<T> : ISelectRequest
@@ -40,6 +43,18 @@ public class SelectRequest<T> : ISelectRequest
             }
         }
         return -1;
+    }
+
+    public object Next(object cur)
+    {
+        if (Count == 0) return null;
+        return _targets[Math.Min(IndexOf(cur) + 1, Count - 1)];
+    }
+
+    public object Pre(object cur)
+    {
+        if (Count == 0) return null;
+        return _targets[Math.Max(IndexOf(cur) - 1, 0)];
     }
 
     public void SetResult(int idx)

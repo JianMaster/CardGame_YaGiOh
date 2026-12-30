@@ -2,13 +2,14 @@ using System;
 
 public struct Zone : IEquatable<Zone>
 {
-    public static readonly Zone Default = new() { type = ZoneType.None, slot = -1 };
+    public static readonly Zone Default = new() { id = 1, type = ZoneType.None, slot = -1 };
+    public int id;
     public ZoneType type;
     public int slot;
 
     public bool Equals(Zone other)
     {
-        return type == other.type && slot == other.slot;
+        return id == other.id && type == other.type && slot == other.slot;
     }
 
     public override bool Equals(object obj)
@@ -18,7 +19,7 @@ public struct Zone : IEquatable<Zone>
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(type, slot);
+        return HashCode.Combine(id, type, slot);
     }
 
     public static bool operator ==(Zone a, Zone b)

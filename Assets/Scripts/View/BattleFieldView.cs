@@ -33,7 +33,7 @@ public class BattleFieldView : MonoBehaviour
         foreach (var card in cards)
         {
             var cardView = CreateCard(card, _node_cards);
-            cardView.Clicked += OnCardClick;
+            cardView.Clicked += OnCardClicked;
             cardView.PointerEnter += OnPointerEnter;
             cardView.PointerExit += OnPointerExit;
             _cardDic.Add(card, cardView);
@@ -45,7 +45,9 @@ public class BattleFieldView : MonoBehaviour
     {
         _player1Field.Refresh();
         _player2Field.Refresh();
-        ShowHighLight();
+        ShowHighLightCard();
+        ShowHighLightSlot(_player1Field);
+        ShowHighLightSlot(_player2Field);
     }
 
     void ChangeOperator(object eventInfo)
@@ -79,12 +81,31 @@ public class BattleFieldView : MonoBehaviour
         }
     }
 
-    void ShowHighLight()
+    void ShowHighLightCard()
     {
+        var focus = _interaction.CurFocus;
         foreach (var kv in _cardDic)
         {
-            var select = _interaction.CurFocus.Select;
-            kv.Value.SetHighlight(select != null && kv.Key == select ? HighlightType.Selected : HighlightType.None);
+            if (_interaction.OperationState == OperationState.Free)
+            {
+                var select = focus.Select;
+                kv.Value.SetHighlight(select != null && kv.Key == select ? HighlightType.Selected : HighlightType.None);
+            }
+            else
+            {
+                kv.Value.SetHighlight(_interaction.IsTarget(kv.Key) ? HighlightType.Target : kv.Value.HighlightType);
+            }
+        }
+    }
+    void ShowHighLightSlot(PlayerFieldView fieldView)
+    {
+        foreach (var slot in fieldView.MonsterSlots)
+        {
+            slot.SetHighlight(_interaction.IsTarget(slot.Zone) ? HighlightType.Target : HighlightType.None);
+        }
+        foreach (var slot in fieldView.SpellTrapSlots)
+        {
+            slot.SetHighlight(_interaction.IsTarget(slot.Zone) ? HighlightType.Target : HighlightType.None);
         }
     }
 
@@ -95,21 +116,24 @@ public class BattleFieldView : MonoBehaviour
         return view;
     }
 
-    void OnCardClick(CardView view)
+    void OnCardClicked(CardView view)
     {
-        if (_interaction.FocusCard == null)
+        if (_interaction.OperationState == OperationState.Free)
         {
             _interaction.SelectAction(view.Card);
         }
         else
         {
-
+            if (_interaction.IsTarget(view.Card))
+            {
+                _interaction.SetSelectTarget(view.Card);
+            }
         }
     }
 
     void OnPointerEnter(CardView view)
     {
-        if (_interaction.FocusCard == null)
+        if (_interaction.OperationState == OperationState.Free)
         {
             _interaction.Select_mouse(view.Card);
         }
@@ -117,7 +141,7 @@ public class BattleFieldView : MonoBehaviour
 
     void OnPointerExit(CardView view)
     {
-        if (_interaction.FocusCard == null)
+        if (_interaction.OperationState == OperationState.Free)
         {
             _interaction.Select_mouse(null);
         }
@@ -125,7 +149,10 @@ public class BattleFieldView : MonoBehaviour
 
     void OnSlotClick(Zone zone)
     {
-
+        if (_interaction.IsTarget(zone))
+        {
+            _interaction.SetSelectTarget(zone);
+        }
     }
 
     void RegisterEvent()

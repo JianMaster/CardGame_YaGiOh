@@ -21,6 +21,7 @@ public class CardView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandle
 
     Card _card;
     public Card Card => _card;
+    public HighlightType HighlightType => _highlight.Type;
     public event Action<CardView> Clicked;
     public event Action<CardView> PointerEnter;
     public event Action<CardView> PointerExit;
@@ -71,7 +72,7 @@ public class CardView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandle
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left && _card.Zone.type == ZoneType.Deck) return;
+        if (eventData.button != PointerEventData.InputButton.Left || _card.Zone.type == ZoneType.Deck) return;
         Clicked?.Invoke(this);
     }
 

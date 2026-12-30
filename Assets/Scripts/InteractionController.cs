@@ -1,7 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
+public enum OperationState
+{
+    Free,
+    QueryAction,
+    QueryTarget
+}
 public class InteractionController
 {
     const int DEFAULT_ID = -1;
@@ -9,6 +14,7 @@ public class InteractionController
     List<IReadOnlyList<Card>> _keyIndexList;
     Focus _focus;
     public Focus CurFocus => _focus;
+    public OperationState OperationState { get; private set; }
 
     public event Action<IPlayerAction> PushAction;
 
@@ -27,19 +33,143 @@ public class InteractionController
         _focus = new();
     }
 
-    bool TryGetSelect(InputData inputData, ref int selectId, int count)
+    Card _queryCard;
+    public Card QueryCard => _queryCard;
+    public void RunQuery(InputData inputData)
     {
-        if (count == 0)
+        if (DuelAction.SelectRequest != null)
         {
-            return false;
+            if (_focus.PlayerActions != null)
+            {
+                ChangeOperationState(OperationState.QueryAction);
+            }
+            else
+            {
+                ChangeOperationState(OperationState.QueryTarget);
+            }
+            SelectTarget(inputData, DuelAction.SelectRequest);
         }
-        if (inputData[InputType.Left] || inputData[InputType.Right])
+        else
         {
-            selectId += inputData[InputType.Left] ? -1 : 1;
-            selectId = Mathf.Clamp(selectId, 0, count - 1);
-            return true;
+            ChangeOperationState(OperationState.Free);
+            if (inputData[InputType.NextPhase])
+            {
+                NextPhase();
+                return;
+            }
+
+            SelectCard_keyboard(inputData, _focus);
+
+            if (inputData[InputType.Confirm])
+            {
+                if (_focus.Select == null)
+                {
+                    Debug.Log("当前无可操作卡");
+                    return;
+                }
+                SelectAction(_focus.Select);
+            }
         }
-        return false;
+    }
+
+    public async void SelectAction(Card card)
+    {
+        var actions = ActionQuery.GetAvailableAction(card, card.Owner, _state);
+        if (actions != null && actions.Count != 0)
+        {
+            Debug.Log($"进入指令选择，当前可用指令: {string.Join(" ", actions)}");
+            try
+            {
+                _focus.PlayerActions = actions;
+                _queryCard = card;
+                var action = await DuelAction.Select(actions, true);
+                if (action.NeedSelect)
+                {
+                    await action.SelectTarget();
+                }
+                PushAction?.Invoke(action);
+                ResetState();
+            }
+            catch (OperationCanceledException)
+            {
+                ResetState();
+                return;
+            }
+        }
+        else
+        {
+            Debug.Log("当前无可操作选项");
+        }
+        return;
+    }
+
+    internal void SelectTarget(InputData input, ISelectRequest req)
+    {
+        if (req.Count == 0)
+        {
+            req.Cancel();
+            return;
+        }
+        if (input[InputType.Left] || input[InputType.Right])
+        {
+            _focus.Target = input[InputType.Left] ? req.Pre(_focus.Target) : req.Next(_focus.Target);
+        }
+
+        if (input[InputType.Confirm] && _focus.Target != null)
+        {
+            SetSelectTarget(_focus.Target);
+        }
+        else if (input[InputType.Cancel] && req.CanCancel)
+        {
+            req.Cancel();
+            _focus.Target = null;
+        }
+    }
+
+    public bool IsTarget(object target)
+    {
+        if (DuelAction.SelectRequest == null) return false;
+
+        return DuelAction.SelectRequest.IndexOf(target) != -1;
+    }
+
+    public void SetSelectTarget(object target)
+    {
+        var req = DuelAction.SelectRequest;
+        if (req == null) return;
+
+        if (req.IndexOf(target) != -1)
+        {
+            req.SetResult(req.IndexOf(target));
+            _focus.Target = null;
+        }
+    }
+
+    public bool CanNextPhase => _queryCard == null && DuelAction.SelectRequest == null;
+    public void NextPhase()
+    {
+        if (!CanNextPhase)
+        {
+            return;
+        }
+
+        ResetState();
+        PushAction?.Invoke(new Action_NextPhase(_state));
+    }
+
+    public void ChangeOperationState(OperationState state)
+    {
+        OperationState = state;
+        if (state == OperationState.Free)
+        {
+            _queryCard = null;
+        }
+    }
+
+    void ResetState()
+    {
+        _focus.Reset();
+        Debug.Log("重置状态");
     }
 
     void SelectCard_keyboard(InputData inputData, Focus outfocus)
@@ -89,101 +219,5 @@ public class InteractionController
                 }
             }
         }
-    }
-
-    Card _focusCard;
-    public Card FocusCard => _focusCard;
-    public void RunQuery(InputData inputData)
-    {
-        if (DuelAction.SelectRequest != null)
-        {
-            SelectTarget(inputData, DuelAction.SelectRequest);
-        }
-        else
-        {
-            _focusCard = null;
-            if (inputData[InputType.NextPhase])
-            {
-                NextPhase();
-                return;
-            }
-
-            SelectCard_keyboard(inputData, _focus);
-
-            if (inputData[InputType.Confirm])
-            {
-                if (_focus.Select == null)
-                {
-                    Debug.Log("当前无可操作卡");
-                    return;
-                }
-                SelectAction(_focus.Select);
-            }
-        }
-    }
-
-    public async void SelectAction(Card card)
-    {
-        var actions = ActionQuery.GetAvailableAction(card, card.Owner, _state);
-        if (actions != null && actions.Count != 0)
-        {
-            Debug.Log($"进入指令选择，当前可用指令: {string.Join(" ", actions)}");
-            try
-            {
-                _focusCard = card;
-                var action = await DuelAction.Select(actions, true);
-                if (action.NeedSelect)
-                {
-                    await action.SelectTarget();
-                }
-                PushAction.Invoke(action);
-                ResetState();
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-        }
-        else
-        {
-            Debug.Log("当前无可操作选项");
-        }
-        return;
-    }
-
-    int _answerId = DEFAULT_ID;
-    internal void SelectTarget(InputData input, ISelectRequest req)
-    {
-        if (req.Count == 0)
-        {
-            req.Cancel();
-            _answerId = DEFAULT_ID;
-            return;
-        }
-        if (TryGetSelect(input, ref _answerId, req.Count))
-            Debug.Log(_answerId);
-
-        if (input[InputType.Confirm] && _answerId != DEFAULT_ID)
-        {
-            req.SetResult(_answerId);
-            _answerId = DEFAULT_ID;
-        }
-        else if (input[InputType.Cancel] && req.CanCancel)
-        {
-            req.Cancel();
-            _answerId = DEFAULT_ID;
-        }
-    }
-
-    public void NextPhase()
-    {
-        ResetState();
-        PushAction.Invoke(new Action_NextPhase(_state));
-    }
-
-    void ResetState()
-    {
-        _focus.Reset();
-        Debug.Log("重置状态");
     }
 }

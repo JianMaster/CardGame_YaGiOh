@@ -42,7 +42,7 @@ public class Player
             if (card != null)
             {
                 _deck.Add(card);
-                card.ChangeZone(ZoneType.Deck, _deck.Count - 1);
+                card.ChangeZone(ID, ZoneType.Deck, _deck.Count - 1);
             }
         }
     }
@@ -85,7 +85,7 @@ public class Player
         List<Card> zone = _zone[zoneType];
         for (int i = 0; i < zone.Count; ++i)
         {
-            zone[i]?.ChangeZone(zoneType, i);
+            zone[i]?.ChangeZone(ID, zoneType, i);
         }
     }
 
@@ -169,6 +169,7 @@ public class Player
             {
                 zones.Add(new()
                 {
+                    id = ID,
                     type = zoneType,
                     slot = i
                 });

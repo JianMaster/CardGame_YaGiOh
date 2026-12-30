@@ -101,6 +101,8 @@ internal static class DuelAction
         foreach (var card in cards)
         {
             var player = card.Owner;
+            card.ChangeFace(CardFace.FaceUp);
+            card.ChangePosition(MonterPosition.Attack);
             MoveCard(player, card, ZoneType.GY);
 
             Debug.Log(TextData.Instance.GetFormatText(Text_ID.Destroy, player.ID, card.Name));

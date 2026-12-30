@@ -49,10 +49,11 @@ public class Card
         return CardType == cardType;
     }
 
-    internal void ChangeZone(ZoneType type, int slot)
+    internal void ChangeZone(int id, ZoneType type, int slot)
     {
         Zone = new Zone()
         {
+            id = id,
             type = type,
             slot = slot
         };

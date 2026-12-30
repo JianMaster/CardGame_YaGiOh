@@ -47,7 +47,7 @@ public class PlayerFieldView : MonoBehaviour
     {
         for (int i = 0; i < slots.Length; ++i)
         {
-            slots[i].Init(new Zone() { type = type, slot = i });
+            slots[i].Init(new Zone() { id = _player.ID, type = type, slot = i });
             slots[i].Clicked += (zone) => SlotClicked?.Invoke(zone);
         }
     }

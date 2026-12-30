@@ -21,7 +21,7 @@ public partial class TextData
             {Text_ID.Destroy, "player{0} 卡牌{1}被破坏"},
             {Text_ID.ActivateEffect, "发动{0}的效果，效果编号{1}"},
             {Text_ID.UI_Turn, "第{0}回合  {1}"},
-            {Text_ID.UI_Operator, "当前操作：玩家{0}"},
+            {Text_ID.UI_Operator, "回合玩家：玩家{0} 当前操作：玩家{1}"},
             {Text_ID.UI_PlayerInfo, "玩家{0}  LP {1}"},
             {Text_ID.UI_NoCard, "未选择卡牌"},
             {Text_ID.UI_HiddenCard, "未公开的卡牌"},
