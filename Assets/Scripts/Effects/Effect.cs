@@ -3,32 +3,30 @@ using System.Collections.Generic;
 public class Effect
 {
     public int SpellSpeed { get; set; }
+    public IConditionAction[] Conditions { get; set; }
+    public ICostAction Cost { get; set; }
+    // 发动时选择的对象，为 null 表示不取对象
+    public ICardSelector CardSelector { get; set; }
+    public bool IsTarget => CardSelector != null;
     public List<IEffectAction> EffectActions { get; set; } = new();
 
-    // 当前只设计一个效果
-    public IEffectAction First => EffectActions.Count > 0 ? EffectActions[0] : null;
+    public bool IsActivated { get; private set; } = false;
+    internal void SetActivated(bool activated) => IsActivated = activated;
+
     public bool CheckCanActivate(GameState state, Card src)
     {
-        bool pass = true;
-        foreach (var action in EffectActions)
+        if (IsActivated) return false;
+        if (Conditions == null) return true;
+
+        foreach (var con in Conditions)
         {
-            if (action.IsActivated) return false;
-            if (action.Conditions == null) continue;
-
-            foreach (var con in action.Conditions)
-            {
-                pass = pass && con.Check(state, src);
-            }
-
+            if (!con.Check(state, src)) return false;
         }
-        return pass;
+        return true;
     }
 
     internal void TurnStart()
     {
-        foreach (var effect in EffectActions)
-        {
-            effect.SetActivated(false);
-        }
+        SetActivated(false);
     }
 }

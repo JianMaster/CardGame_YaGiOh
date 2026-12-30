@@ -64,7 +64,7 @@ public class Action_Activate : IPlayerAction
     public async Task Activate()
     {
         var effect = _activeCard.Effect;
-        effect.First.SetActivated(true);
+        effect.SetActivated(true);
         _ctx = new()
         {
             activator = Activator,
@@ -73,9 +73,9 @@ public class Action_Activate : IPlayerAction
             targetCards = null,
             activeZone = _activeZone,
         };
-        if (effect.First.Cost != null)
+        if (effect.Cost != null)
         {
-            await effect.First.Cost.PayCost(_ctx);
+            await effect.Cost.PayCost(_ctx);
         }
         if (_activeZone != _activeCard.Zone)
         {
@@ -87,11 +87,11 @@ public class Action_Activate : IPlayerAction
             DuelAction.Flip(_activeCard);
         }
 
-        if (effect.First.IsTarget)
+        if (effect.IsTarget)
         {
             try
             {
-                _ctx.targetCards = await effect.First.CardSelector.Select(_ctx);
+                _ctx.targetCards = await effect.CardSelector.Select(_ctx);
             }
             catch (OperationCanceledException)
             {
@@ -103,11 +103,14 @@ public class Action_Activate : IPlayerAction
     public Task Execute()
     {
         var effect = _activeCard.Effect;
-        // 不取对象的效果直接处理；取对象的效果在失去对象时不处理
+        // 不取对象的效果直接处理；取对象的效果在失去对象时整个效果都不处理
         bool hasTarget = _ctx.targetCards != null && _ctx.targetCards.Count != 0;
-        if (!effect.First.IsTarget || hasTarget)
+        if (!effect.IsTarget || hasTarget)
         {
-            effect.First.Excute(_ctx);
+            foreach (var action in effect.EffectActions)
+            {
+                action.Excute(_ctx);
+            }
         }
 
         if (_activeCard.CardType != CardType.Monster)
