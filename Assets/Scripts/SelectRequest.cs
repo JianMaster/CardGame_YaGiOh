@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 public interface ISelectRequest
 {
     int Count { get; }
+    IReadOnlyList<T> GetTargets<T>();
     bool CanCancel { get; }
     void SetResult(int idx);
     void Cancel();
@@ -31,6 +32,11 @@ public class SelectRequest<T> : ISelectRequest
     public void Cancel()
     {
         _tcs.TrySetCanceled();
+    }
+
+    public IReadOnlyList<T1> GetTargets<T1>()
+    {
+        return _targets as IReadOnlyList<T1>;
     }
 
     public int IndexOf(object target)

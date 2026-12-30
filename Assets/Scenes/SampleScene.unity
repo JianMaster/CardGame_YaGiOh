@@ -1151,8 +1151,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Main
   _inputManager: {fileID: 834552271}
   player1_first: 1
-  data1: {fileID: 11400000, guid: 37ce9e09cba83104daef94c2bd2f029e, type: 2}
-  data2: {fileID: 11400000, guid: bd2ace041a305b14297eb132a224812d, type: 2}
+  data1: {fileID: 11400000, guid: f5d8f4170d2e4e45a6fbb624d9226da3, type: 2}
+  data2: {fileID: 11400000, guid: f5d8f4170d2e4e45a6fbb624d9226da3, type: 2}
   _battleFieldView: {fileID: 552293633}
   _duelInfoPanel: {fileID: 713672139}
 --- !u!4 &1811301258

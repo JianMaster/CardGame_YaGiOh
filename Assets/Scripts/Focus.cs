@@ -7,7 +7,6 @@ public class Focus
     public Card Select { get; set; }
 
     public object Target { get; set; }
-    public IReadOnlyList<IPlayerAction> PlayerActions { get; set; }
 
 
     public void Reset()
@@ -16,7 +15,6 @@ public class Focus
         X = -1;
         Select = null;
         Target = null;
-        PlayerActions = null;
     }
 
 }

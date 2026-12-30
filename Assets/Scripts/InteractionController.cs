@@ -14,6 +14,8 @@ public class InteractionController
     List<IReadOnlyList<Card>> _keyIndexList;
     Focus _focus;
     public Focus CurFocus => _focus;
+    public IReadOnlyList<T> GetCurTargets<T>() => DuelAction.SelectRequest?.GetTargets<T>();
+    public IReadOnlyList<IPlayerAction> CurActions => GetCurTargets<IPlayerAction>();
     public OperationState OperationState { get; private set; }
 
     public event Action<IPlayerAction> PushAction;
@@ -39,7 +41,7 @@ public class InteractionController
     {
         if (DuelAction.SelectRequest != null)
         {
-            if (_focus.PlayerActions != null)
+            if (CurActions != null)
             {
                 ChangeOperationState(OperationState.QueryAction);
             }
@@ -80,7 +82,6 @@ public class InteractionController
             Debug.Log($"进入指令选择，当前可用指令: {string.Join(" ", actions)}");
             try
             {
-                _focus.PlayerActions = actions;
                 _queryCard = card;
                 var action = await DuelAction.Select(actions, true);
                 if (action.NeedSelect)

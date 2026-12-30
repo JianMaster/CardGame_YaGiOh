@@ -35,14 +35,14 @@ public class DuelInfoPanel : MonoBehaviour
     {
         var state = _gameState;
         var interaction = _interaction;
-        var curFocus = interaction.CurFocus;
+        var actions = interaction.CurActions;
         ShowTurn(state.Turn, state.CurPhase, state.TurnOwner, state.CurOperator);
         ShowPlayers(state.Player1, state.Player2);
         ShowCard(interaction.QueryCard);
-        if (curFocus.PlayerActions != null)
+        if (actions != null)
         {
             _actionRoot.gameObject.SetActive(true);
-            ShowActions(curFocus.PlayerActions, curFocus.Target as IPlayerAction);
+            ShowActions(actions, _interaction.CurFocus.Target as IPlayerAction);
         }
         else
         {
