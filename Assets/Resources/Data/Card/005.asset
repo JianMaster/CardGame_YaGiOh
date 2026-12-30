@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 005
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   id: 005
-  cardName: "\u62BD\u724C"
+  cardName: "\u7267\u573A\u4E30\u6536"
   cardType: 1
   atk: 0
   def: 0
