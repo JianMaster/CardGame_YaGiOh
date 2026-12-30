@@ -632,11 +632,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 809638066f2b3b0468749e6a97f62777, type: 3}
---- !u!224 &47712259 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 572550986260700965, guid: 809638066f2b3b0468749e6a97f62777, type: 3}
-  m_PrefabInstance: {fileID: 47712257}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &487425567
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -728,7 +723,6 @@ GameObject:
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
   - component: {fileID: 519420034}
-  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -854,20 +848,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &519420033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 519420028}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c21d2149fbaf4041b67b659b68e7cb4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FieldCamera
-  _infoPanel: {fileID: 47712259}
-  _fieldSize: {x: 12, y: 10}
 --- !u!114 &519420034
 MonoBehaviour:
   m_ObjectHideFlags: 0
