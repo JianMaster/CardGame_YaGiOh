@@ -137,7 +137,7 @@ public partial class TextData
         }
     }
 
-    string _language = "ZH";
+    string _language = "JP";
     Dictionary<Text_ID, string> _texts_ZH;
     Dictionary<Text_ID, string> _texts_JP;
     Dictionary<Enum, string> _enumTexts_ZH;
